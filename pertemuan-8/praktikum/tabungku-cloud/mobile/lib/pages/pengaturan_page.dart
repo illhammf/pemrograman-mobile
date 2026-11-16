@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../state/pengaturan.dart';
@@ -6,83 +7,36 @@ import '../utils/format.dart';
 class PengaturanPage extends StatelessWidget {
   final Pengaturan pengaturan;
 
-  const PengaturanPage({super.key, required this.pengaturan});
+  const PengaturanPage({
+    super.key,
+    required this.pengaturan,
+  });
 
   Future<void> _dialogApi(BuildContext context) async {
-    final controller = TextEditingController(text: pengaturan.apiUrl);
-    final formKey = GlobalKey<FormState>();
+    final alamatBaru = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) {
+        return _DialogApi(
+          alamatAwal: pengaturan.apiUrl,
+        );
+      },
+    );
 
-    try {
-      final alamatBaru = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            title: const Text('Pengaturan URL API'),
-            content: Form(
-              key: formKey,
-              child: TextFormField(
-                controller: controller,
-                keyboardType: TextInputType.url,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'Alamat API',
-                  hintText: 'http://127.0.0.1:8000',
-                  border: OutlineInputBorder(),
-                  helperText: 'Gunakan alamat server beserta port.',
-                ),
-                validator: (nilai) {
-                  if (nilai == null || nilai.trim().isEmpty) {
-                    return 'Alamat API wajib diisi.';
-                  }
+    if (alamatBaru == null || !context.mounted) return;
 
-                  if (!Pengaturan.validasiApiUrl(nilai)) {
-                    return 'Masukkan URL HTTP atau HTTPS yang valid.';
-                  }
+    final berhasil = await pengaturan.ubahApiUrl(alamatBaru);
 
-                  return null;
-                },
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (!formKey.currentState!.validate()) {
-                    return;
-                  }
+    if (!context.mounted) return;
 
-                  // Kirim alamat ke pemanggil setelah dialog ditutup.
-                  Navigator.pop(dialogContext, controller.text.trim());
-                },
-                child: const Text('Simpan'),
-              ),
-            ],
-          );
-        },
-      );
-
-      // Dialog sudah selesai ditutup sebelum state diperbarui.
-      if (alamatBaru == null || !context.mounted) return;
-
-      final berhasil = await pengaturan.ubahApiUrl(alamatBaru);
-
-      if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            berhasil
-                ? 'URL API berhasil disimpan.'
-                : 'Gagal menyimpan URL API.',
-          ),
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          berhasil
+              ? 'URL API berhasil disimpan.'
+              : 'Gagal menyimpan URL API.',
         ),
-      );
-    } finally {
-      controller.dispose();
-    }
+      ),
+    );
   }
 
   @override
@@ -102,6 +56,7 @@ class PengaturanPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+
             Card(
               child: SwitchListTile(
                 secondary: Icon(
@@ -119,7 +74,9 @@ class PengaturanPage extends StatelessWidget {
                 onChanged: pengaturan.ubahMode,
               ),
             ),
+
             const SizedBox(height: 20),
+
             Text(
               'Warna Tema',
               style: tema.textTheme.titleMedium?.copyWith(
@@ -127,6 +84,7 @@ class PengaturanPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -134,7 +92,9 @@ class PengaturanPage extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 14,
                   children: [
-                    for (int i = 0; i < pilihanWarnaTema.length; i++)
+                    for (int i = 0;
+                        i < pilihanWarnaTema.length;
+                        i++)
                       Semantics(
                         label: 'Pilih warna tema ${i + 1}',
                         button: true,
@@ -145,7 +105,10 @@ class PengaturanPage extends StatelessWidget {
                             radius: 25,
                             backgroundColor: pilihanWarnaTema[i],
                             child: pengaturan.indeksWarna == i
-                                ? const Icon(Icons.check, color: Colors.white)
+                                ? const Icon(
+                                    Icons.check,
+                                    color: Colors.white,
+                                  )
                                 : null,
                           ),
                         ),
@@ -154,7 +117,9 @@ class PengaturanPage extends StatelessWidget {
                 ),
               ),
             ),
+
             const SizedBox(height: 24),
+
             Text(
               'Target Tabungan Harian',
               style: tema.textTheme.titleLarge?.copyWith(
@@ -162,6 +127,7 @@ class PengaturanPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
+
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -179,12 +145,16 @@ class PengaturanPage extends StatelessWidget {
                       min: 0,
                       max: 200000,
                       divisions: 40,
-                      label: formatRupiah(pengaturan.targetTabungan),
+                      label: formatRupiah(
+                        pengaturan.targetTabungan,
+                      ),
                       value: pengaturan.targetTabungan
                           .clamp(0, 200000)
                           .toDouble(),
                       onChanged: (nilai) {
-                        pengaturan.ubahTarget(nilai.round() ~/ 5000 * 5000);
+                        pengaturan.ubahTarget(
+                          nilai.round() ~/ 5000 * 5000,
+                        );
                       },
                     ),
                     const Text(
@@ -194,7 +164,9 @@ class PengaturanPage extends StatelessWidget {
                 ),
               ),
             ),
+
             const SizedBox(height: 20),
+
             Card(
               child: ListTile(
                 leading: const Icon(Icons.link),
@@ -208,7 +180,9 @@ class PengaturanPage extends StatelessWidget {
                 onTap: () => _dialogApi(context),
               ),
             ),
+
             const SizedBox(height: 12),
+
             Card(
               child: ListTile(
                 leading: const Icon(Icons.cloud_outlined),
@@ -222,7 +196,9 @@ class PengaturanPage extends StatelessWidget {
                 },
               ),
             ),
+
             const SizedBox(height: 12),
+
             Card(
               child: const ListTile(
                 leading: Icon(Icons.save_outlined),
@@ -235,6 +211,91 @@ class PengaturanPage extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+// Dialog URL API dengan lifecycle controller sendiri.
+class _DialogApi extends StatefulWidget {
+  final String alamatAwal;
+
+  const _DialogApi({
+    required this.alamatAwal,
+  });
+
+  @override
+  State<_DialogApi> createState() => _DialogApiState();
+}
+
+class _DialogApiState extends State<_DialogApi> {
+  late final TextEditingController _controller;
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: widget.alamatAwal,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _simpan() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    Navigator.pop(
+      context,
+      _controller.text.trim(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Pengaturan URL API'),
+      content: Form(
+        key: _formKey,
+        child: TextFormField(
+          controller: _controller,
+          keyboardType: TextInputType.url,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'Alamat API',
+            hintText: 'http://127.0.0.1:8000',
+            border: OutlineInputBorder(),
+            helperText: 'Gunakan alamat server beserta port.',
+          ),
+          validator: (nilai) {
+            if (nilai == null || nilai.trim().isEmpty) {
+              return 'Alamat API wajib diisi.';
+            }
+
+            if (!Pengaturan.validasiApiUrl(nilai)) {
+              return 'Masukkan URL HTTP atau HTTPS yang valid.';
+            }
+
+            return null;
+          },
+          onFieldSubmitted: (_) => _simpan(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: _simpan,
+          child: const Text('Simpan'),
+        ),
+      ],
     );
   }
 }
