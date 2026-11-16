@@ -12,75 +12,77 @@ class PengaturanPage extends StatelessWidget {
     final controller = TextEditingController(text: pengaturan.apiUrl);
     final formKey = GlobalKey<FormState>();
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Pengaturan URL API'),
-          content: Form(
-            key: formKey,
-            child: TextFormField(
-              controller: controller,
-              keyboardType: TextInputType.url,
-              autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Alamat API',
-                hintText: 'http://127.0.0.1:8000',
-                border: OutlineInputBorder(),
-                helperText: 'Gunakan alamat server beserta port.',
+    try {
+      final alamatBaru = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) {
+          return AlertDialog(
+            title: const Text('Pengaturan URL API'),
+            content: Form(
+              key: formKey,
+              child: TextFormField(
+                controller: controller,
+                keyboardType: TextInputType.url,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'Alamat API',
+                  hintText: 'http://127.0.0.1:8000',
+                  border: OutlineInputBorder(),
+                  helperText: 'Gunakan alamat server beserta port.',
+                ),
+                validator: (nilai) {
+                  if (nilai == null || nilai.trim().isEmpty) {
+                    return 'Alamat API wajib diisi.';
+                  }
+
+                  if (!Pengaturan.validasiApiUrl(nilai)) {
+                    return 'Masukkan URL HTTP atau HTTPS yang valid.';
+                  }
+
+                  return null;
+                },
               ),
-              validator: (nilai) {
-                if (nilai == null || nilai.trim().isEmpty) {
-                  return 'Alamat API wajib diisi.';
-                }
-
-                if (!Pengaturan.validasiApiUrl(nilai)) {
-                  return 'Masukkan URL HTTP atau HTTPS yang valid.';
-                }
-
-                return null;
-              },
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                onPressed: () {
+                  if (!formKey.currentState!.validate()) {
+                    return;
+                  }
+
+                  // Kirim alamat ke pemanggil setelah dialog ditutup.
+                  Navigator.pop(dialogContext, controller.text.trim());
+                },
+                child: const Text('Simpan'),
+              ),
+            ],
+          );
+        },
+      );
+
+      // Dialog sudah selesai ditutup sebelum state diperbarui.
+      if (alamatBaru == null || !context.mounted) return;
+
+      final berhasil = await pengaturan.ubahApiUrl(alamatBaru);
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            berhasil
+                ? 'URL API berhasil disimpan.'
+                : 'Gagal menyimpan URL API.',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) {
-                  return;
-                }
-
-                final alamatBaru = controller.text;
-
-                // Tutup dialog terlebih dahulu.
-                Navigator.pop(dialogContext);
-
-                // Baru simpan dan perbarui state aplikasi.
-                final berhasil = await pengaturan.ubahApiUrl(alamatBaru);
-
-                if (!context.mounted) return;
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      berhasil
-                          ? 'URL API berhasil disimpan.'
-                          : 'Gagal menyimpan URL API.',
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Simpan'),
-            ),
-          ],
-        );
-      },
-    );
-
-    controller.dispose();
+        ),
+      );
+    } finally {
+      controller.dispose();
+    }
   }
 
   @override
