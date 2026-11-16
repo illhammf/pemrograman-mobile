@@ -24,16 +24,10 @@ class StatusServer {
   });
 }
 
-Future<StatusServer> cekServer({
-  http.Client? client,
-  String? baseUrl,
-}) async {
+Future<StatusServer> cekServer({http.Client? client, String? baseUrl}) async {
   final klien = client ?? http.Client();
   final stopwatch = Stopwatch()..start();
-  final alamatApi = (baseUrl ?? defaultApiUrl).replaceFirst(
-    RegExp(r'/+$'),
-    '',
-  );
+  final alamatApi = (baseUrl ?? defaultApiUrl).replaceFirst(RegExp(r'/+$'), '');
 
   try {
     final respons = await klien

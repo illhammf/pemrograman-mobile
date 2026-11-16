@@ -53,27 +53,25 @@ class PengaturanPage extends StatelessWidget {
                   return;
                 }
 
-                final berhasil = await pengaturan.ubahApiUrl(
-                  controller.text,
+                final alamatBaru = controller.text;
+
+                // Tutup dialog terlebih dahulu.
+                Navigator.pop(dialogContext);
+
+                // Baru simpan dan perbarui state aplikasi.
+                final berhasil = await pengaturan.ubahApiUrl(alamatBaru);
+
+                if (!context.mounted) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      berhasil
+                          ? 'URL API berhasil disimpan.'
+                          : 'Gagal menyimpan URL API.',
+                    ),
+                  ),
                 );
-
-                if (!dialogContext.mounted) return;
-
-                if (berhasil) {
-                  Navigator.pop(dialogContext);
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('URL API berhasil disimpan.'),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    const SnackBar(
-                      content: Text('Gagal menyimpan URL API.'),
-                    ),
-                  );
-                }
               },
               child: const Text('Simpan'),
             ),

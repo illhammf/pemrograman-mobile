@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../config/api_config.dart';
 import '../services/health_service.dart';
 import '../state/pengaturan.dart';
 
 class StatusServerPage extends StatefulWidget {
   final Pengaturan pengaturan;
 
-  const StatusServerPage({
-    super.key,
-    required this.pengaturan,
-  });
+  const StatusServerPage({super.key, required this.pengaturan});
 
   @override
   State<StatusServerPage> createState() => _StatusServerPageState();
