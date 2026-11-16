@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../state/pengaturan.dart';
@@ -7,18 +6,13 @@ import '../utils/format.dart';
 class PengaturanPage extends StatelessWidget {
   final Pengaturan pengaturan;
 
-  const PengaturanPage({
-    super.key,
-    required this.pengaturan,
-  });
+  const PengaturanPage({super.key, required this.pengaturan});
 
   Future<void> _dialogApi(BuildContext context) async {
     final alamatBaru = await showDialog<String>(
       context: context,
       builder: (dialogContext) {
-        return _DialogApi(
-          alamatAwal: pengaturan.apiUrl,
-        );
+        return _DialogApi(alamatAwal: pengaturan.apiUrl);
       },
     );
 
@@ -31,9 +25,7 @@ class PengaturanPage extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          berhasil
-              ? 'URL API berhasil disimpan.'
-              : 'Gagal menyimpan URL API.',
+          berhasil ? 'URL API berhasil disimpan.' : 'Gagal menyimpan URL API.',
         ),
       ),
     );
@@ -92,9 +84,7 @@ class PengaturanPage extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 14,
                   children: [
-                    for (int i = 0;
-                        i < pilihanWarnaTema.length;
-                        i++)
+                    for (int i = 0; i < pilihanWarnaTema.length; i++)
                       Semantics(
                         label: 'Pilih warna tema ${i + 1}',
                         button: true,
@@ -105,10 +95,7 @@ class PengaturanPage extends StatelessWidget {
                             radius: 25,
                             backgroundColor: pilihanWarnaTema[i],
                             child: pengaturan.indeksWarna == i
-                                ? const Icon(
-                                    Icons.check,
-                                    color: Colors.white,
-                                  )
+                                ? const Icon(Icons.check, color: Colors.white)
                                 : null,
                           ),
                         ),
@@ -145,16 +132,12 @@ class PengaturanPage extends StatelessWidget {
                       min: 0,
                       max: 200000,
                       divisions: 40,
-                      label: formatRupiah(
-                        pengaturan.targetTabungan,
-                      ),
+                      label: formatRupiah(pengaturan.targetTabungan),
                       value: pengaturan.targetTabungan
                           .clamp(0, 200000)
                           .toDouble(),
                       onChanged: (nilai) {
-                        pengaturan.ubahTarget(
-                          nilai.round() ~/ 5000 * 5000,
-                        );
+                        pengaturan.ubahTarget(nilai.round() ~/ 5000 * 5000);
                       },
                     ),
                     const Text(
@@ -219,9 +202,7 @@ class PengaturanPage extends StatelessWidget {
 class _DialogApi extends StatefulWidget {
   final String alamatAwal;
 
-  const _DialogApi({
-    required this.alamatAwal,
-  });
+  const _DialogApi({required this.alamatAwal});
 
   @override
   State<_DialogApi> createState() => _DialogApiState();
@@ -234,9 +215,7 @@ class _DialogApiState extends State<_DialogApi> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(
-      text: widget.alamatAwal,
-    );
+    _controller = TextEditingController(text: widget.alamatAwal);
   }
 
   @override
@@ -250,10 +229,7 @@ class _DialogApiState extends State<_DialogApi> {
       return;
     }
 
-    Navigator.pop(
-      context,
-      _controller.text.trim(),
-    );
+    Navigator.pop(context, _controller.text.trim());
   }
 
   @override
@@ -291,10 +267,7 @@ class _DialogApiState extends State<_DialogApi> {
           onPressed: () => Navigator.pop(context),
           child: const Text('Batal'),
         ),
-        FilledButton(
-          onPressed: _simpan,
-          child: const Text('Simpan'),
-        ),
+        FilledButton(onPressed: _simpan, child: const Text('Simpan')),
       ],
     );
   }
