@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:tabungku/pages/form_kegiatan_page.dart';
 import 'package:tabungku/pages/shell_page.dart';
+import 'package:tabungku/pages/status_server_page.dart';
 import 'package:tabungku/models/kegiatan.dart';
 import 'package:tabungku/state/pengaturan.dart';
 
@@ -71,6 +72,13 @@ class TabungKuApp extends StatelessWidget {
                 builder: (_) => const Scaffold(
                   body: Center(child: Text('Data form tidak valid.')),
                 ),
+              );
+            }
+
+            if (settings.name == '/status') {
+              return MaterialPageRoute<void>(
+                settings: settings,
+                builder: (_) => const StatusServerPage(),
               );
             }
 

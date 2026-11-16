@@ -119,6 +119,20 @@ class PengaturanPage extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             Card(
+              child: ListTile(
+                leading: const Icon(Icons.cloud_outlined),
+                title: const Text('Status Server'),
+                subtitle: const Text(
+                  'Periksa koneksi aplikasi dengan backend TabungKu Cloud.',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () {
+                  Navigator.pushNamed(context, '/status');
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
               child: const ListTile(
                 leading: Icon(Icons.save_outlined),
                 title: Text('Pengaturan tersimpan otomatis'),
