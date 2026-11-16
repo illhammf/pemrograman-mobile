@@ -8,6 +8,83 @@ class PengaturanPage extends StatelessWidget {
 
   const PengaturanPage({super.key, required this.pengaturan});
 
+  Future<void> _dialogApi(BuildContext context) async {
+    final controller = TextEditingController(text: pengaturan.apiUrl);
+    final formKey = GlobalKey<FormState>();
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Pengaturan URL API'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'Alamat API',
+                hintText: 'http://127.0.0.1:8000',
+                border: OutlineInputBorder(),
+                helperText: 'Gunakan alamat server beserta port.',
+              ),
+              validator: (nilai) {
+                if (nilai == null || nilai.trim().isEmpty) {
+                  return 'Alamat API wajib diisi.';
+                }
+
+                if (!Pengaturan.validasiApiUrl(nilai)) {
+                  return 'Masukkan URL HTTP atau HTTPS yang valid.';
+                }
+
+                return null;
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
+
+                final berhasil = await pengaturan.ubahApiUrl(
+                  controller.text,
+                );
+
+                if (!dialogContext.mounted) return;
+
+                if (berhasil) {
+                  Navigator.pop(dialogContext);
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('URL API berhasil disimpan.'),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(dialogContext).showSnackBar(
+                    const SnackBar(
+                      content: Text('Gagal menyimpan URL API.'),
+                    ),
+                  );
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+
+    controller.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -120,6 +197,20 @@ class PengaturanPage extends StatelessWidget {
             const SizedBox(height: 20),
             Card(
               child: ListTile(
+                leading: const Icon(Icons.link),
+                title: const Text('Alamat API'),
+                subtitle: Text(
+                  pengaturan.apiUrl,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: const Icon(Icons.edit_outlined),
+                onTap: () => _dialogApi(context),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
                 leading: const Icon(Icons.cloud_outlined),
                 title: const Text('Status Server'),
                 subtitle: const Text(
@@ -137,7 +228,7 @@ class PengaturanPage extends StatelessWidget {
                 leading: Icon(Icons.save_outlined),
                 title: Text('Pengaturan tersimpan otomatis'),
                 subtitle: Text(
-                  'Tema, warna, dan target disimpan secara lokal.',
+                  'Tema, warna, target, dan URL API disimpan secara lokal.',
                 ),
               ),
             ),
