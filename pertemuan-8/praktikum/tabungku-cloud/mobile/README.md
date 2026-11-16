@@ -1,95 +1,200 @@
-# TabungKu Cloud - Mobile Application
+# TabungKu Cloud — Mobile Application
 
-Aplikasi mobile **TabungKu Cloud** merupakan bagian dari proyek praktikum Pemrograman Mobile Pertemuan 8. Aplikasi ini dikembangkan menggunakan Flutter dan Dart dengan integrasi REST API dari backend FastAPI serta database MySQL.
+Aplikasi **TabungKu Cloud Mobile** merupakan bagian dari proyek praktikum Pemrograman Mobile Pertemuan 8. Aplikasi ini dikembangkan menggunakan Flutter dan Dart dengan integrasi REST API dari backend FastAPI serta database MySQL.
 
-Aplikasi ini memungkinkan pengguna memantau konektivitas antara aplikasi mobile, server API, dan database MySQL secara langsung.
+Aplikasi berfungsi untuk menghubungkan antarmuka mobile dengan layanan backend, memeriksa status koneksi server, memantau koneksi database, serta mengelola beberapa pengaturan aplikasi secara lokal.
+
+---
 
 ## 📌 Daftar Isi
 
-- [Tentang Aplikasi](#-tentang-aplikasi)
-- [Fitur Utama](#-fitur-utama)
-- [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-- [Struktur Folder](#-struktur-folder)
-- [Persyaratan Sistem](#-persyaratan-sistem)
-- [Persiapan Proyek](#-persiapan-proyek)
-- [Konfigurasi URL API](#-konfigurasi-url-api)
-- [Menjalankan Aplikasi](#-menjalankan-aplikasi)
-- [Pengujian Aplikasi](#-pengujian-aplikasi)
-- [Dokumentasi Screenshot](#-dokumentasi-screenshot)
-- [Troubleshooting](#-troubleshooting)
-- [Bagian dari Proyek](#-bagian-dari-proyek)
+- [1. Tentang Aplikasi](#-1-tentang-aplikasi)
+- [2. Tujuan Pengembangan](#-2-tujuan-pengembangan)
+- [3. Fitur Utama](#-3-fitur-utama)
+- [4. Teknologi yang Digunakan](#-4-teknologi-yang-digunakan)
+- [5. Arsitektur Aplikasi](#-5-arsitektur-aplikasi)
+- [6. Struktur Folder](#-6-struktur-folder)
+- [7. Penjelasan File Penting](#-7-penjelasan-file-penting)
+- [8. Alur Kerja Health Check](#-8-alur-kerja-health-check)
+- [9. Persiapan Lingkungan](#-9-persiapan-lingkungan)
+- [10. Konfigurasi URL API](#-10-konfigurasi-url-api)
+- [11. Menjalankan Backend](#-11-menjalankan-backend)
+- [12. Menjalankan Aplikasi Mobile](#-12-menjalankan-aplikasi-mobile)
+- [13. Pengujian Aplikasi](#-13-pengujian-aplikasi)
+- [14. Dokumentasi Screenshot](#-14-dokumentasi-screenshot)
+- [15. Troubleshooting](#-15-troubleshooting)
+- [16. Bagian dari Proyek](#-16-bagian-dari-proyek)
 
-## 📖 Tentang Aplikasi
+---
 
-TabungKu Cloud Mobile merupakan aplikasi Flutter yang dikembangkan untuk menghubungkan antarmuka mobile dengan layanan backend.
+## 📖 1. Tentang Aplikasi
 
-Pada praktikum ini, aplikasi diintegrasikan dengan backend FastAPI yang menyediakan endpoint `/health` untuk memeriksa kondisi server dan koneksi database.
+TabungKu Cloud Mobile merupakan aplikasi Flutter yang terintegrasi dengan backend FastAPI dan database MySQL.
 
-Pemeriksaan dilakukan secara terpisah sehingga aplikasi dapat membedakan kondisi server API dengan kondisi database MySQL.
+Pada praktikum ini, salah satu fungsi utama aplikasi adalah melakukan pemeriksaan kondisi layanan melalui endpoint `/health`.
 
-Sebagai contoh:
-- Ketika API dan MySQL berjalan normal, keduanya ditampilkan dengan status terhubung.
-- Ketika MySQL dihentikan, API masih dapat diakses, tetapi status database ditampilkan sebagai terputus.
-- Ketika MySQL dijalankan kembali, status database dapat kembali terhubung.
+Pemeriksaan dilakukan dengan membedakan dua komponen:
 
-Dengan mekanisme tersebut, pengguna dapat mengetahui kondisi layanan tanpa harus memeriksa container Docker secara langsung.
+1. **API Server:** Memastikan aplikasi dapat berkomunikasi dengan backend FastAPI.
+2. **Database:** Memastikan backend dapat terhubung dan menjalankan query pada database MySQL.
 
-## ✨ Fitur Utama
+Pemisahan status tersebut memungkinkan aplikasi mengenali gangguan database tanpa langsung menganggap seluruh layanan API tidak tersedia.
 
-### 1. Pemeriksaan Status Server
+Sebagai contoh, ketika MySQL dihentikan, backend FastAPI masih dapat menerima permintaan. Namun, pemeriksaan database akan gagal dan aplikasi menampilkan status database sebagai tidak terhubung.
 
-- Memeriksa koneksi aplikasi dengan backend FastAPI.
-- Menampilkan status koneksi API.
-- Menampilkan waktu respons server.
-- Menampilkan informasi waktu server.
+Ketika MySQL dijalankan kembali, pemeriksaan dapat dilakukan ulang dan status database akan kembali normal.
 
-### 2. Pemeriksaan Database
+## 🎯 2. Tujuan Pengembangan
 
-- Memeriksa koneksi backend dengan MySQL.
-- Menampilkan status koneksi database secara terpisah dari API.
-- Menampilkan versi MySQL ketika database berhasil terhubung.
-- Menampilkan informasi kesalahan ketika database tidak dapat diakses.
+Pengembangan aplikasi ini memiliki beberapa tujuan:
 
-### 3. Konfigurasi URL API
+- Menerapkan komunikasi antara aplikasi Flutter dan REST API.
+- Mengintegrasikan aplikasi mobile dengan backend FastAPI.
+- Memahami proses koneksi backend dengan database MySQL.
+- Menerapkan pemeriksaan status server dan database.
+- Memahami penggunaan HTTP status code dalam komunikasi API.
+- Mengimplementasikan penyimpanan pengaturan aplikasi secara lokal.
+- Menerapkan pengujian otomatis pada layanan komunikasi API.
 
-- Mengatur alamat backend melalui halaman pengaturan.
-- Melakukan validasi URL sebelum disimpan.
-- Menyimpan alamat API secara lokal menggunakan SharedPreferences.
-- Menggunakan kembali alamat API yang telah disimpan ketika aplikasi dibuka kembali.
+## ✨ 3. Fitur Utama
 
-### 4. Pengaturan Tampilan
+### 3.1. Pemeriksaan Status Server
 
-- Mengaktifkan mode terang dan gelap.
-- Mengubah warna tema aplikasi.
-- Mengatur target tabungan harian.
-- Menyimpan pengaturan secara lokal.
+Aplikasi menyediakan halaman khusus untuk memeriksa kondisi backend.
 
-### 5. Pengujian Otomatis
+Fitur ini meliputi:
 
-Menggunakan unit test untuk memeriksa beberapa kemungkinan respons backend, termasuk:
+- Memeriksa koneksi ke API.
+- Menampilkan status server.
+- Menampilkan waktu server.
+- Menampilkan waktu respons atau latency.
+- Menyediakan fungsi pemeriksaan ulang.
+
+### 3.2. Pemeriksaan Status Database
+
+Aplikasi menampilkan kondisi database secara terpisah dari status API.
+
+Informasi yang ditampilkan meliputi:
+
+- Status koneksi database.
+- Versi MySQL ketika berhasil terhubung.
+- Informasi kesalahan ketika database mengalami gangguan.
+
+### 3.3. Pengaturan URL API
+
+Pengguna dapat mengubah alamat backend melalui halaman Pengaturan tanpa perlu mengubah kode sumber.
+
+Fitur ini mencakup:
+
+- Input alamat API.
+- Validasi URL HTTP dan HTTPS.
+- Penyimpanan URL menggunakan SharedPreferences.
+- Penggunaan kembali URL yang tersimpan ketika aplikasi dibuka kembali.
+
+### 3.4. Pengaturan Tampilan
+
+Aplikasi menyediakan pengaturan tampilan yang disimpan secara lokal, meliputi:
+
+- Mode terang dan gelap.
+- Pilihan warna tema.
+- Target tabungan harian.
+
+### 3.5. Penyimpanan Lokal
+
+Aplikasi memanfaatkan penyimpanan lokal untuk mempertahankan data dan preferensi tertentu sehingga tidak seluruh pengaturan harus diatur ulang ketika aplikasi dibuka kembali.
+
+### 3.6. Pengujian Otomatis
+
+Pengujian dilakukan menggunakan unit test untuk memeriksa layanan komunikasi API dalam beberapa kondisi respons, termasuk:
+
 - Respons API berhasil.
 - Database berhasil terhubung.
 - Database tidak dapat terhubung.
 - Respons HTTP selain kondisi normal.
-- Penanganan kondisi kesalahan koneksi.
+- Penanganan kesalahan komunikasi.
 
-## 🛠️ Teknologi yang Digunakan
+---
 
-| Teknologi | Kegunaan |
+## 🛠️ 4. Teknologi yang Digunakan
+
+| Teknologi | Fungsi |
 |---|---|
 | Flutter | Framework pengembangan aplikasi mobile |
-| Dart | Bahasa pemrograman |
-| Material Design | Komponen antarmuka aplikasi |
-| HTTP | Komunikasi dengan REST API |
-| SharedPreferences | Penyimpanan konfigurasi lokal |
+| Dart | Bahasa pemrograman aplikasi |
+| Material Design | Komponen antarmuka pengguna |
+| HTTP | Komunikasi aplikasi dengan REST API |
+| SharedPreferences | Penyimpanan preferensi dan URL API secara lokal |
 | SQLite | Penyimpanan data lokal aplikasi |
-| FastAPI | Backend penyedia layanan API |
-| MySQL 8.4 | Database pada backend |
-| Docker Compose | Menjalankan lingkungan backend |
+| FastAPI | Framework backend REST API |
+| MySQL 8.4 | Database backend |
+| Docker Compose | Pengelolaan layanan backend |
 
-## 📁 Struktur Folder
+---
 
-Berikut gambaran struktur direktori aplikasi mobile:
+## 🏗️ 5. Arsitektur Aplikasi
+
+TabungKu Cloud menggunakan arsitektur client-server. Aplikasi Flutter bertindak sebagai client, FastAPI sebagai backend, dan MySQL sebagai database.
+
+```text
+┌─────────────────────────────────────┐
+│          Flutter Mobile             │
+│                                     │
+│  ┌───────────────────────────────┐  │
+│  │          User Interface       │  │
+│  │                               │  │
+│  │  Pengaturan                   │  │
+│  │  Status Server                │  │
+│  └───────────────┬───────────────┘  │
+│                  │                  │
+│  ┌───────────────▼───────────────┐  │
+│  │          Services             │  │
+│  │                               │  │
+│  │       Health Service          │  │
+│  └───────────────┬───────────────┘  │
+└──────────────────┼──────────────────┘
+                   │
+                   │ HTTP GET /health
+                   ▼
+┌─────────────────────────────────────┐
+│            FastAPI Backend          │
+│                                     │
+│  ┌───────────────────────────────┐  │
+│  │          main.py              │  │
+│  │                               │  │
+│  │       Endpoint /health        │  │
+│  └───────────────┬───────────────┘  │
+│                  │                  │
+│  ┌───────────────▼───────────────┐  │
+│  │       SQLAlchemy Engine       │  │
+│  └───────────────┬───────────────┘  │
+└──────────────────┼──────────────────┘
+                   │
+                   │ SQL Query
+                   ▼
+┌─────────────────────────────────────┐
+│              MySQL 8.4              │
+│                                     │
+│          Database TabungKu          │
+└─────────────────────────────────────┘
+```
+
+### Penjelasan Arsitektur
+
+1. Pengguna membuka halaman Status Server pada aplikasi Flutter.
+2. Flutter memanggil layanan `HealthService`.
+3. Layanan mengirim permintaan HTTP GET ke endpoint `/health`.
+4. FastAPI menerima permintaan dan memeriksa koneksi database.
+5. SQLAlchemy menjalankan query ke MySQL.
+6. Backend mengembalikan respons JSON.
+7. Flutter membaca respons dan memperbarui tampilan status API serta database.
+
+**Penting:** Flutter tidak terhubung langsung ke database MySQL. Seluruh komunikasi database dilakukan melalui backend FastAPI.
+
+---
+
+## 📁 6. Struktur Folder
+
+Berikut gambaran struktur direktori utama aplikasi mobile:
 
 ```text
 mobile/
@@ -98,112 +203,283 @@ mobile/
 ├── lib/
 │   ├── config/
 │   │   └── api_config.dart
+│   │
 │   ├── pages/
 │   │   ├── pengaturan_page.dart
 │   │   └── status_server_page.dart
+│   │
 │   ├── services/
 │   │   └── health_service.dart
+│   │
 │   ├── state/
 │   │   └── pengaturan.dart
+│   │
 │   ├── main.dart
 │   └── ...
+│
 ├── test/
 │   └── health_service_test.dart
+│
 ├── pubspec.yaml
+├── pubspec.lock
 └── README.md
 ```
 
-### Penjelasan Direktori
+### Fungsi Direktori
 
-| Direktori/File | Keterangan |
+| Direktori/File | Fungsi |
 |---|---|
-| `android/` | Konfigurasi dan berkas khusus platform Android |
-| `ios/` | Konfigurasi dan berkas khusus platform iOS |
-| `lib/config/` | Konfigurasi aplikasi, termasuk URL API |
+| `android/` | Konfigurasi dan kode khusus platform Android |
+| `ios/` | Konfigurasi dan kode khusus platform iOS |
+| `lib/` | Menyimpan kode utama aplikasi Flutter |
+| `lib/config/` | Konfigurasi aplikasi |
 | `lib/pages/` | Halaman antarmuka aplikasi |
 | `lib/services/` | Layanan komunikasi dengan backend |
 | `lib/state/` | Pengelolaan state dan pengaturan aplikasi |
-| `lib/main.dart` | Titik awal aplikasi Flutter |
-| `test/` | Unit test aplikasi |
-| `pubspec.yaml` | Konfigurasi proyek dan dependensi Flutter |
+| `test/` | Menyimpan unit test |
+| `pubspec.yaml` | Konfigurasi proyek dan dependensi |
+| `pubspec.lock` | Mengunci versi dependensi yang digunakan |
+| `README.md` | Dokumentasi aplikasi mobile |
 
-## 💻 Persyaratan Sistem
+---
 
-Sebelum menjalankan aplikasi, pastikan perangkat pengembangan telah memiliki:
+## 🧩 7. Penjelasan File Penting
 
-- Flutter SDK.
-- Dart SDK (sudah termasuk dalam Flutter SDK).
-- Android SDK.
-- Android Studio atau Visual Studio Code.
-- Perangkat Android atau Android Emulator.
-- Backend TabungKu Cloud yang sudah dijalankan.
+### 7.1. `lib/main.dart`
 
-Periksa instalasi Flutter:
+File `main.dart` merupakan titik awal eksekusi aplikasi Flutter.
 
-```bash
-flutter --version
-```
+Fungsi utamanya meliputi:
 
-Periksa konfigurasi lingkungan pengembangan:
+- Memuat pengaturan yang tersimpan secara lokal.
+- Membuat instance pengaturan aplikasi.
+- Menjalankan aplikasi menggunakan `runApp()`.
+- Menginisialisasi `MaterialApp`.
+- Mengatur tema dan navigasi halaman.
 
-```bash
-flutter doctor
-```
+Secara umum, proses awal aplikasi dimulai dari fungsi `main()`.
 
-Pastikan tidak ada masalah pada komponen yang diperlukan untuk menjalankan aplikasi Android.
+Ketika aplikasi dijalankan, pengaturan lokal dimuat terlebih dahulu sebelum tampilan utama ditampilkan.
 
-## ⚙️ Persiapan Proyek
+### 7.2. `lib/config/api_config.dart`
 
-Masuk ke direktori mobile:
+File ini digunakan untuk menyimpan konfigurasi dasar alamat API.
 
-```bash
-cd mobile
-```
-
-Unduh seluruh dependensi proyek:
-
-```bash
-flutter pub get
-```
-
-Periksa apakah perangkat Android telah terdeteksi:
-
-```bash
-flutter devices
-```
-
-Jika menggunakan perangkat Android fisik, aktifkan USB Debugging dan hubungkan perangkat ke komputer.
-
-## 🌐 Konfigurasi URL API
-
-Aplikasi membutuhkan alamat backend agar dapat melakukan pemeriksaan koneksi server dan database.
-
-Konfigurasi awal tersedia pada:
-
-```text
-lib/config/api_config.dart
-```
-
-Alamat default yang digunakan:
+Contoh implementasi:
 
 ```dart
 const defaultApiUrl = String.fromEnvironment(
   'API_URL',
   defaultValue: 'http://10.0.2.2:8000',
 );
+
+const batasWaktu = Duration(seconds: 10);
 ```
 
-Alamat tersebut merupakan alamat khusus untuk mengakses localhost komputer dari Android Emulator.
+**Penjelasan kode:**
 
-### Konfigurasi Berdasarkan Perangkat
-
-| Lingkungan | URL API |
+| Kode | Fungsi |
 |---|---|
-| Android Emulator | `http://10.0.2.2:8000` |
-| Android Fisik melalui USB Debugging | `http://127.0.0.1:8000` |
-| Android Fisik melalui Wi-Fi | `http://IP_KOMPUTER:8000` |
+| `defaultApiUrl` | Menentukan alamat API default |
+| `String.fromEnvironment()` | Membaca nilai konfigurasi dari Dart environment declaration |
+| `API_URL` | Nama variabel konfigurasi yang dapat diberikan melalui `--dart-define` |
+| `defaultValue` | Nilai yang digunakan ketika `API_URL` tidak diberikan |
+| `batasWaktu` | Durasi batas waktu komunikasi HTTP |
 
-**Catatan:** Untuk Android fisik melalui USB, gunakan port forwarding ADB agar perangkat dapat mengakses backend yang berjalan di komputer.
+Alamat `10.0.2.2` digunakan untuk mengakses localhost komputer dari Android Emulator.
+
+Untuk perangkat Android fisik, alamat API dapat diubah melalui halaman Pengaturan.
+
+### 7.3. `lib/services/health_service.dart`
+
+File ini bertanggung jawab menangani komunikasi antara aplikasi Flutter dan endpoint health check pada backend.
+
+Tanggung jawab utamanya:
+
+- Mengirim HTTP GET ke endpoint `/health`.
+- Menentukan apakah API dapat dijangkau.
+- Membaca respons JSON.
+- Mengidentifikasi status database.
+- Mengambil versi MySQL.
+- Mengukur waktu respons.
+- Menangani respons HTTP 503.
+- Menangani kesalahan komunikasi dan timeout.
+
+File service memisahkan proses komunikasi jaringan dari tampilan aplikasi.
+
+Dengan demikian, halaman Status Server tidak perlu menulis seluruh logika HTTP secara langsung.
+
+### 7.4. `lib/pages/status_server_page.dart`
+
+File ini merupakan halaman antarmuka untuk menampilkan kondisi backend.
+
+Informasi yang ditampilkan antara lain:
+
+- Status API.
+- Status database.
+- Versi MySQL.
+- Waktu server.
+- Latency atau waktu respons.
+- Detail kesalahan database.
+- Alamat API yang sedang digunakan.
+
+Halaman ini memanfaatkan fungsi pada `health_service.dart` untuk mendapatkan informasi dari backend.
+
+Pengguna juga dapat melakukan pemeriksaan ulang ketika ingin memperbarui status koneksi.
+
+### 7.5. `lib/state/pengaturan.dart`
+
+File ini digunakan untuk mengelola state dan preferensi aplikasi.
+
+Pengaturan yang dikelola meliputi:
+
+- Mode tampilan.
+- Indeks warna tema.
+- Target tabungan harian.
+- Alamat API.
+
+Pengelolaan state dilakukan menggunakan `ChangeNotifier`.
+
+Ketika suatu pengaturan berubah, `notifyListeners()` digunakan untuk memberi tahu widget yang mendengarkan perubahan tersebut.
+
+File ini juga menggunakan SharedPreferences untuk menyimpan beberapa preferensi secara lokal.
+
+Salah satu fungsi penting adalah validasi dan penyimpanan URL API.
+
+### 7.6. `lib/pages/pengaturan_page.dart`
+
+File ini menampilkan halaman pengaturan aplikasi.
+
+Fitur yang tersedia:
+
+- Mengaktifkan mode terang atau gelap.
+- Mengubah warna tema.
+- Mengatur target tabungan harian.
+- Mengubah URL API.
+- Membuka halaman Status Server.
+
+Pengaturan URL API menggunakan dialog yang memiliki validasi input.
+
+Dialog tersebut menggunakan `TextEditingController` untuk mengelola teks URL dan `GlobalKey<FormState>` untuk memeriksa validasi form.
+
+Controller dikelola oleh lifecycle widget dialog sehingga dapat di-dispose ketika widget sudah tidak digunakan.
+
+### 7.7. `test/health_service_test.dart`
+
+File ini menyimpan unit test untuk layanan komunikasi health check.
+
+Pengujian menggunakan HTTP MockClient sehingga respons server dapat disimulasikan tanpa harus selalu mengirim permintaan ke backend yang sebenarnya.
+
+Tujuannya adalah memeriksa apakah layanan dapat menangani berbagai respons dengan benar.
+
+---
+
+## 🔄 8. Alur Kerja Health Check
+
+Pemeriksaan kondisi backend dilakukan melalui beberapa tahapan.
+
+### 8.1. Permintaan dari Flutter
+
+Ketika pengguna membuka halaman Status Server, aplikasi mengirim permintaan:
+
+```http
+GET /health
+```
+
+Contoh alamat lengkap:
+
+```text
+http://127.0.0.1:8000/health
+```
+
+### 8.2. Pemeriksaan pada Backend
+
+FastAPI menerima permintaan tersebut, kemudian mencoba mengakses database MySQL melalui SQLAlchemy.
+
+Backend menjalankan query:
+
+```sql
+SELECT VERSION();
+```
+
+Query tersebut digunakan untuk mendapatkan informasi versi MySQL sekaligus memastikan database dapat menjalankan perintah SQL.
+
+### 8.3. Respons Backend
+
+Apabila pemeriksaan berhasil, backend mengembalikan HTTP 200.
+
+Apabila pemeriksaan database gagal, backend mengembalikan HTTP 503.
+
+### 8.4. Tampilan pada Flutter
+
+Flutter membaca respons backend dan menampilkan status masing-masing komponen.
+
+| Kondisi | Status API | Status Database |
+|---|---|---|
+| API dan MySQL aktif | Terhubung | Terhubung |
+| API aktif, MySQL berhenti | Terhubung | Terputus |
+| API tidak dapat dijangkau | Tidak terhubung | Tidak dapat dipastikan |
+
+Pemisahan status ini penting agar gangguan database tidak langsung dianggap sebagai gangguan jaringan API.
+
+---
+
+## 💻 9. Persiapan Lingkungan
+
+Sebelum menjalankan aplikasi, pastikan perangkat pengembangan memiliki:
+
+- Flutter SDK.
+- Dart SDK.
+- Android SDK.
+- Android Studio atau Visual Studio Code.
+- Docker dan Docker Compose untuk backend.
+- Perangkat Android atau Android Emulator.
+
+### Memeriksa Flutter
+
+```bash
+flutter --version
+```
+
+### Memeriksa konfigurasi pengembangan
+
+```bash
+flutter doctor
+```
+
+### Memeriksa perangkat
+
+```bash
+flutter devices
+```
+
+Pastikan perangkat Android sudah terdeteksi sebelum melanjutkan.
+
+---
+
+## 🌐 10. Konfigurasi URL API
+
+Aplikasi membutuhkan alamat backend agar dapat melakukan pemeriksaan server dan database.
+
+Konfigurasi default berada di:
+
+```text
+lib/config/api_config.dart
+```
+
+### 10.1. Android Emulator
+
+Gunakan:
+
+```text
+http://10.0.2.2:8000
+```
+
+Alamat tersebut merupakan alamat khusus Android Emulator untuk mengakses localhost komputer host.
+
+### 10.2. Android Fisik melalui USB
+
+Jika menggunakan perangkat Android fisik yang terhubung melalui USB Debugging, gunakan port forwarding ADB.
 
 Jalankan:
 
@@ -211,103 +487,233 @@ Jalankan:
 adb reverse tcp:8000 tcp:8000
 ```
 
-Setelah itu, gunakan:
+Kemudian atur URL API menjadi:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-Untuk Android melalui Wi-Fi, komputer dan perangkat Android harus berada pada jaringan yang sama. Gunakan alamat IP komputer yang dapat dijangkau perangkat dan pastikan firewall mengizinkan koneksi ke port 8000.
+Perintah `adb reverse` meneruskan koneksi dari port 8000 perangkat Android ke port 8000 komputer host.
 
-### Mengubah URL API Melalui Aplikasi
+Dengan demikian, aplikasi pada HP dapat mengakses backend yang berjalan di komputer.
 
-Pengguna juga dapat mengubah alamat API tanpa mengedit kode sumber.
+### 10.3. Android Fisik melalui Wi-Fi
+
+Jika perangkat Android dan komputer berada dalam jaringan Wi-Fi yang sama, gunakan alamat IP komputer yang dapat dijangkau perangkat.
+
+Contoh:
+
+```text
+http://IP_KOMPUTER:8000
+```
+
+Pastikan firewall mengizinkan koneksi ke port 8000.
+
+### 10.4. Mengubah URL melalui Aplikasi
+
+URL API juga dapat diubah langsung melalui halaman Pengaturan.
 
 Langkah-langkah:
 
-1. Jalankan aplikasi TabungKu Cloud.
-2. Buka halaman Pengaturan.
-3. Cari bagian Alamat API.
-4. Tekan bagian tersebut untuk membuka dialog konfigurasi.
-5. Masukkan alamat backend yang sesuai.
-6. Tekan Simpan.
-7. Aplikasi akan menyimpan alamat API secara lokal.
+1. Buka aplikasi TabungKu Cloud.
+2. Masuk ke halaman Pengaturan.
+3. Pilih bagian Alamat API.
+4. Masukkan alamat backend.
+5. Tekan Simpan.
+6. Aplikasi akan memvalidasi alamat.
+7. URL yang valid akan disimpan secara lokal.
 
-Alamat API yang telah disimpan akan digunakan kembali ketika aplikasi dibuka berikutnya.
+Alamat tersebut akan digunakan kembali ketika aplikasi dibuka pada kesempatan berikutnya.
 
-## ▶️ Menjalankan Aplikasi
+---
 
-Sebelum menjalankan Flutter, pastikan backend TabungKu Cloud sudah aktif.
+## 🐳 11. Menjalankan Backend
 
-Untuk menjalankan backend, buka terminal pada direktori utama `tabungku-cloud` dan jalankan:
+Aplikasi mobile membutuhkan backend FastAPI dan database MySQL yang aktif.
+
+Backend dijalankan menggunakan Docker Compose dari direktori utama `tabungku-cloud`.
+
+### 11.1. Masuk ke Direktori Proyek
+
+```bash
+cd tabungku-cloud
+```
+
+### 11.2. Menjalankan Seluruh Layanan
+
+Gunakan perintah:
+
+```bash
+docker compose up -d
+```
+
+Perintah tersebut menjalankan seluruh service yang didefinisikan dalam `docker-compose.yml`.
+
+Jika ingin membangun ulang image sekaligus menjalankan layanan:
 
 ```bash
 docker compose up -d --build
 ```
 
-Periksa container:
+### 11.3. Memeriksa Container
 
 ```bash
 docker compose ps
 ```
 
-Pastikan layanan API, MySQL, dan Adminer sudah berjalan.
+Pastikan service berikut berjalan:
 
-Selanjutnya, kembali ke direktori `mobile`.
+| Service | Port | Fungsi |
+|---|---|---|
+| MySQL | `3307:3306` | Database |
+| FastAPI | `8000:8000` | Backend API |
+| Adminer | `8081:8080` | Pengelolaan database |
 
-### 1. Siapkan koneksi perangkat
+Tunggu hingga MySQL berada dalam kondisi `healthy`.
 
-Untuk Android fisik melalui USB:
+### 11.4. Menggunakan Alias Docker Compose
+
+Untuk mempermudah pengelolaan container melalui Zsh, dapat digunakan alias berikut.
+
+Tambahkan ke file:
 
 ```bash
-adb reverse tcp:8000 tcp:8000
+code ~/.zshrc
 ```
 
-### 2. Jalankan aplikasi
+Isi konfigurasi:
 
 ```bash
-flutter run
+# Docker Compose Aliases
+
+alias dcu='docker compose up -d'
+alias dcub='docker compose up -d --build'
+alias dcd='docker compose down'
+alias dcs='docker compose stop'
+alias dcstart='docker compose start'
+alias dcr='docker compose restart'
+alias dcp='docker compose ps'
+alias dcl='docker compose logs -f'
 ```
 
-Jika terdapat beberapa perangkat yang terhubung, pilih perangkat tujuan menggunakan:
+Muat ulang konfigurasi:
+
+```bash
+source ~/.zshrc
+```
+
+Daftar alias:
+
+| Alias | Perintah | Fungsi |
+|---|---|---|
+| `dcu` | `docker compose up -d` | Menjalankan seluruh layanan |
+| `dcub` | `docker compose up -d --build` | Build ulang dan menjalankan layanan |
+| `dcd` | `docker compose down` | Menghapus container dan network |
+| `dcs` | `docker compose stop` | Menghentikan seluruh layanan |
+| `dcstart` | `docker compose start` | Menjalankan kembali container |
+| `dcr` | `docker compose restart` | Memulai ulang seluruh layanan |
+| `dcp` | `docker compose ps` | Memeriksa status container |
+| `dcl` | `docker compose logs -f` | Melihat log seluruh layanan |
+
+**Catatan penting:**
+
+- Alias bersifat opsional dan hanya tersedia setelah ditambahkan ke konfigurasi Zsh.
+- Perintah harus dijalankan dari direktori yang memiliki `docker-compose.yml`.
+- `dcs` digunakan untuk menghentikan layanan sementara tanpa menghapus container.
+- `dcd` menghapus container dan network, tetapi tidak menghapus named volume database.
+- Hindari `docker compose down -v` karena dapat menghapus volume dan data MySQL.
+
+---
+
+## ▶️ 12. Menjalankan Aplikasi Mobile
+
+Setelah backend berhasil dijalankan, lanjutkan dengan persiapan aplikasi Flutter.
+
+### 12.1. Masuk ke Direktori Mobile
+
+```bash
+cd mobile
+```
+
+### 12.2. Mengunduh Dependensi
+
+```bash
+flutter pub get
+```
+
+Perintah tersebut mengunduh library yang didefinisikan dalam `pubspec.yaml`.
+
+### 12.3. Menyiapkan Perangkat Android
+
+Periksa perangkat:
 
 ```bash
 flutter devices
 ```
 
-Kemudian:
+Untuk Android fisik melalui USB, jalankan port forwarding:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+
+### 12.4. Menjalankan Aplikasi
+
+```bash
+flutter run
+```
+
+Jika terdapat beberapa perangkat:
 
 ```bash
 flutter run -d ID_PERANGKAT
 ```
 
-Ganti `ID_PERANGKAT` dengan ID perangkat yang ditampilkan oleh Flutter.
+Ganti `ID_PERANGKAT` dengan ID perangkat yang muncul pada hasil `flutter devices`.
 
-### 3. Menjalankan dengan URL API tertentu
+### 12.5. Menjalankan dengan URL API Tertentu
 
-Jika ingin menjalankan aplikasi dengan URL API tertentu melalui konfigurasi build:
+Konfigurasi API juga dapat diberikan ketika menjalankan aplikasi:
 
 ```bash
 flutter run --dart-define=API_URL=http://10.0.2.2:8000
 ```
 
-Sesuaikan alamat tersebut dengan lingkungan perangkat yang digunakan.
+Sesuaikan URL dengan lingkungan perangkat yang digunakan.
 
-## 🧪 Pengujian Aplikasi
+---
 
-Pengujian dilakukan untuk memastikan aplikasi mampu berkomunikasi dengan backend dan mengenali kondisi database.
+## 🧪 13. Pengujian Aplikasi
 
-### 1. Pemeriksaan Kode
+Pengujian dilakukan untuk memastikan kode aplikasi berjalan dengan baik dan komunikasi dengan backend dapat dilakukan.
 
-Jalankan analisis kode:
+### 13.1. Format Kode
+
+Jalankan:
+
+```bash
+dart format lib test
+```
+
+Perintah ini merapikan format kode Dart agar konsisten dan mudah dibaca.
+
+### 13.2. Analisis Kode
+
+Jalankan:
 
 ```bash
 flutter analyze
 ```
 
-Perintah ini digunakan untuk memeriksa kemungkinan kesalahan, peringatan, dan masalah pada kode Dart.
+Perintah ini memeriksa kode untuk menemukan kesalahan dan peringatan yang dapat memengaruhi kualitas aplikasi.
 
-### 2. Menjalankan Unit Test
+Hasil pemeriksaan pada pengembangan proyek:
+
+```text
+No issues found!
+```
+
+### 13.3. Menjalankan Unit Test
 
 Jalankan:
 
@@ -315,7 +721,7 @@ Jalankan:
 flutter test
 ```
 
-Unit test digunakan untuk memeriksa fungsi komunikasi API dan penanganan berbagai respons server.
+Unit test digunakan untuk memeriksa layanan health check menggunakan respons HTTP yang disimulasikan.
 
 Hasil pengujian pada pengembangan proyek:
 
@@ -323,40 +729,40 @@ Hasil pengujian pada pengembangan proyek:
 00:06 +8: All tests passed!
 ```
 
-### 3. Pengujian Integrasi Backend
+### 13.4. Pengujian Integrasi Backend
 
-Pastikan backend sedang berjalan, kemudian lakukan pengujian berikut.
+Pengujian integrasi dilakukan dengan menghubungkan aplikasi mobile ke backend yang berjalan pada Docker Compose.
 
 **Skenario A — API dan Database Terhubung**
 
-Jalankan:
+Pastikan seluruh layanan berjalan:
 
 ```bash
 docker compose ps
 ```
 
-Pastikan MySQL berada dalam kondisi sehat.
-
-Buka aplikasi mobile dan masuk ke halaman Status Server.
+Buka aplikasi dan masuk ke halaman Status Server.
 
 Hasil yang diharapkan:
-- API terhubung.
-- Database terhubung.
-- Versi MySQL berhasil ditampilkan.
 
-**Skenario B — Database Tidak Terhubung**
+- API berstatus terhubung.
+- Database berstatus terhubung.
+- Versi MySQL ditampilkan.
 
-Hentikan layanan MySQL:
+**Skenario B — Database Dihentikan**
+
+Hentikan MySQL:
 
 ```bash
 docker compose stop mysql
 ```
 
-Kemudian periksa halaman Status Server pada aplikasi.
+Kemudian periksa kembali halaman Status Server pada HP.
 
 Hasil yang diharapkan:
+
 - API tetap terhubung.
-- Database tidak terhubung.
+- Database berstatus terputus.
 - Informasi kesalahan database ditampilkan.
 
 **Skenario C — Database Dijalankan Kembali**
@@ -367,77 +773,96 @@ Jalankan:
 docker compose start mysql
 ```
 
-Tunggu hingga MySQL kembali sehat, kemudian periksa ulang halaman Status Server.
+Tunggu sampai MySQL kembali dalam kondisi `healthy`.
+
+Lakukan pemeriksaan ulang pada aplikasi.
 
 Hasil yang diharapkan:
+
 - API tetap terhubung.
 - Database kembali terhubung.
-- Informasi versi MySQL kembali ditampilkan.
+- Versi MySQL kembali ditampilkan.
 
-## 📸 Dokumentasi Screenshot
+---
 
-Dokumentasi berikut merupakan hasil pengujian proyek TabungKu Cloud.
+## 📸 14. Dokumentasi Screenshot
 
-Seluruh screenshot disimpan pada direktori:
+Seluruh dokumentasi screenshot praktikum disimpan pada direktori:
 
 ```text
 ../docs/screenshots/
 ```
 
-### 1. Infrastruktur Backend
+### 14.1. Infrastruktur Backend
 
-| Docker Compose | Swagger API | Adminer |
+| Docker Containers | Swagger API | Adminer |
 |:---:|:---:|:---:|
 | ![Docker Containers](../docs/screenshots/01-docker-containers.png) | ![Swagger API](../docs/screenshots/02-swagger-api.png) | ![Adminer Database](../docs/screenshots/03-adminer-database.png) |
 | `01-docker-containers.png` | `02-swagger-api.png` | `03-adminer-database.png` |
 
-### 2. Pengujian Aplikasi Mobile
+**Keterangan:**
 
-| Database Terhubung | Database Terputus |
+- **Docker Containers:** Menampilkan container MySQL, API, dan Adminer.
+- **Swagger API:** Menampilkan dokumentasi endpoint FastAPI.
+- **Adminer:** Menampilkan antarmuka pengelolaan database MySQL.
+
+### 14.2. Pengujian Aplikasi Mobile
+
+| Database Connected | Database Disconnected |
 |:---:|:---:|
-| ![Mobile Database Connected](../docs/screenshots/04-mobile-database-connected.png) | ![Mobile Database Disconnected](../docs/screenshots/05-mobile-database-disconnected.png) |
+| ![Database Connected](../docs/screenshots/04-mobile-database-connected.png) | ![Database Disconnected](../docs/screenshots/05-mobile-database-disconnected.png) |
 | `04-mobile-database-connected.png` | `05-mobile-database-disconnected.png` |
 
-Dokumentasi tersebut memperlihatkan bahwa aplikasi dapat mengenali perbedaan kondisi koneksi API dan database MySQL.
+**Keterangan:**
 
-## 🔧 Troubleshooting
+- **Database Connected:** API dan database berhasil terhubung.
+- **Database Disconnected:** API tetap terhubung, tetapi database MySQL tidak dapat diakses.
 
-### 1. Aplikasi Tidak Dapat Terhubung ke API
+Dokumentasi tersebut memperlihatkan bahwa aplikasi dapat membedakan kondisi API dan database secara terpisah.
 
-Periksa beberapa hal berikut:
+---
 
-- Pastikan backend FastAPI sudah berjalan.
-- Pastikan port 8000 dapat diakses.
-- Periksa kembali alamat API pada halaman Pengaturan.
-- Jika menggunakan Android fisik melalui USB, jalankan:
+## 🔧 15. Troubleshooting
 
-```bash
-adb reverse tcp:8000 tcp:8000
-```
+### 15.1. Aplikasi Tidak Dapat Terhubung ke API
 
-### 2. API Terhubung tetapi Database Tidak
-
-Periksa kondisi container MySQL:
+Periksa apakah backend sudah berjalan:
 
 ```bash
 docker compose ps
 ```
 
-Periksa log MySQL:
+Jika menggunakan Android fisik melalui USB, pastikan port forwarding telah dijalankan:
+
+```bash
+adb reverse tcp:8000 tcp:8000
+```
+
+Periksa juga URL API pada halaman Pengaturan.
+
+### 15.2. API Terhubung tetapi Database Tidak
+
+Periksa status MySQL:
+
+```bash
+docker compose ps
+```
+
+Periksa log database:
 
 ```bash
 docker compose logs mysql
 ```
 
-Jika MySQL sedang berhenti, jalankan:
+Jika MySQL berhenti, jalankan:
 
 ```bash
 docker compose start mysql
 ```
 
-### 3. Perangkat Android Tidak Terdeteksi
+### 15.3. Perangkat Android Tidak Terdeteksi
 
-Periksa perangkat:
+Periksa perangkat menggunakan:
 
 ```bash
 adb devices
@@ -449,9 +874,9 @@ Kemudian:
 flutter devices
 ```
 
-Pastikan USB Debugging telah diaktifkan dan perangkat memberikan izin koneksi USB Debugging.
+Pastikan USB Debugging telah diaktifkan dan perangkat telah memberikan izin koneksi.
 
-### 4. Dependensi Bermasalah
+### 15.4. Dependensi Flutter Bermasalah
 
 Jalankan:
 
@@ -460,13 +885,13 @@ flutter clean
 flutter pub get
 ```
 
-Kemudian jalankan kembali aplikasi:
+Kemudian jalankan kembali:
 
 ```bash
 flutter run
 ```
 
-### 5. Pemeriksaan Ulang Kode
+### 15.5. Pemeriksaan Ulang Kode
 
 Jalankan:
 
@@ -476,18 +901,25 @@ flutter analyze
 flutter test
 ```
 
-## 📂 Bagian dari Proyek
+Pastikan analisis kode dan unit test berhasil sebelum melanjutkan pengembangan.
 
-Direktori mobile ini merupakan salah satu bagian dari proyek praktikum **TabungKu Cloud**.
+---
 
-Untuk dokumentasi lainnya, silakan kunjungi:
+## 📂 16. Bagian dari Proyek
 
-- **Backend:** `../backend/README.md`
-- **Proyek TabungKu Cloud:** `../README.md`
+Direktori mobile ini merupakan salah satu komponen dari proyek praktikum **TabungKu Cloud**.
+
+Untuk mempelajari komponen lainnya, kunjungi dokumentasi berikut:
+
+| Komponen | Dokumentasi |
+|---|---|
+| Backend API | [`../backend/README.md`](../backend/README.md) |
+| Proyek TabungKu Cloud | [`../README.md`](../README.md) |
 
 Dokumentasi praktikum secara keseluruhan tersedia pada direktori induk.
 
 ---
 
-**TabungKu Cloud — Mobile Application**  
-Dikembangkan sebagai bagian dari Praktikum Pemrograman Mobile Pertemuan 8.
+**TabungKu Cloud — Mobile Application**
+
+Dikembangkan menggunakan Flutter dan Dart sebagai bagian dari Praktikum Pemrograman Mobile Pertemuan 8.
