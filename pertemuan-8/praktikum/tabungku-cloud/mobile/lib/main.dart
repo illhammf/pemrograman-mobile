@@ -78,7 +78,7 @@ class TabungKuApp extends StatelessWidget {
             if (settings.name == '/status') {
               return MaterialPageRoute<void>(
                 settings: settings,
-                builder: (_) => const StatusServerPage(),
+                builder: (_) => StatusServerPage(pengaturan: pengaturan),
               );
             }
 
