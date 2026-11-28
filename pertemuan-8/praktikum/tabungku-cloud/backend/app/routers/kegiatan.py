@@ -128,12 +128,11 @@ def ubah_sebagian(
         valid = KegiatanInput.model_validate(gabungan)
 
     except ValidationError as e:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=e.errors(
+        raise RequestValidationError(
+            e.errors(
                 include_url=False,
                 include_context=False,
-            ),
+            )
         ) from e
 
     for kolom, nilai in valid.model_dump().items():
