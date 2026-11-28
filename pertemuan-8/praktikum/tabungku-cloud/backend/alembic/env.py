@@ -3,7 +3,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import create_engine
 
-from app import models  # noqa: F401
+from app import models  # noqa: F401, memastikan model Kegiatan terdaftar pada Base.metadata ketika Alembic memeriksa struktur database.
 from app.config import settings
 from app.database import Base
 
@@ -29,3 +29,10 @@ def run_migrations_online() -> None:
 
 
 run_migrations_online()
+
+"""
+Mengapa URL database tidak ditulis di alembic.ini?
+
+Karena modul mengarahkan agar URL dibaca dari konfigurasi aplikasi melalui settings.database_url. 
+Dengan begitu, konfigurasi koneksi tetap memiliki satu sumber.
+"""
