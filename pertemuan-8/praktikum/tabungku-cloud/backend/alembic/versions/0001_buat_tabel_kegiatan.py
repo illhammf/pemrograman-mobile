@@ -67,3 +67,12 @@ def downgrade() -> None:
         table_name="kegiatan",
     )
     op.drop_table("kegiatan")
+
+"""
+Memahami dua fungsi utama:
+- upgrade() membuat tabel kegiatan dan index tanggal.
+- downgrade() membatalkan migrasi dengan menghapus index dan tabel tersebut.
+
+Perhatian:
+ Jangan menjalankan downgrade sembarangan pada database yang sudah berisi data, karena fungsi ini menghapus tabel kegiatan.
+"""
