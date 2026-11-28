@@ -1,4 +1,5 @@
 from datetime import date
+from fastapi.exceptions import RequestValidationError
 
 from fastapi import (
     APIRouter,
