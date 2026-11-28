@@ -24,11 +24,11 @@ class Kegiatan(Base):
     tipe: Mapped[Tipe] = mapped_column(Enum(Tipe), default=Tipe.tanpa)
     nominal: Mapped[int] = mapped_column(default=0)
     kategori: Mapped[str] = mapped_column(String(30), default="-")
-    created_at: Mapped[datetime] = mapped_column(
+    created_at: Mapped[datetime] = mapped_column( # created_at menyimpan waktu ketika data dibuat.
         DateTime,
         server_default=func.now(),
     )
-    updated_at: Mapped[datetime] = mapped_column(
+    updated_at: Mapped[datetime] = mapped_column( # updated_at menyimpan waktu pembuatan awal dan diperbarui ketika objek diubah melalui SQLAlchemy.
         DateTime,
         server_default=func.now(),
         onupdate=func.now(),
