@@ -80,6 +80,8 @@ class KegiatanPatch(BaseModel):
 
 class KegiatanOut(KegiatanBase):
     model_config = ConfigDict(from_attributes=True)
+    # Konfigurasi ini memungkinkan Pydantic membentuk objek KegiatanOut langsung dari objek SQLAlchemy.
+    # Jadi, kita tidak perlu mengubah setiap kolom database menjadi dictionary secara manual sebelum mengirim respons API.
 
     id: int
     created_at: datetime
