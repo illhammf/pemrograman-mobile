@@ -24,3 +24,5 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     ${downgrades if downgrades else "pass"}
+
+# Template ini digunakan Alembic ketika membuat revisi baru, misalnya dengan perintah revision --autogenerate.
