@@ -17,7 +17,7 @@ KATEGORI_PENGELUARAN = [
     "Belajar",
     "Hiburan",
     "Lainnya",
-]
+] # Jika tipe kegiatan adalah pemasukan, kategori otomatis diatur menjadi -.
 
 
 class KegiatanBase(BaseModel):
@@ -39,19 +39,19 @@ class KegiatanInput(KegiatanBase):
     @field_validator("judul")
     @classmethod
     def judul_tidak_kosong(cls, v: str) -> str:
-        v = v.strip()
+        v = v.strip() # Dengan .strip(), spasi di awal dan akhir judul dihapus. Judul yang hanya berisi spasi akan ditolak.
         if not v:
             raise ValueError("judul wajib diisi")
         return v
 
     @model_validator(mode="after")
     def cek_aturan_bisnis(self):
-        if self.tipe == Tipe.tanpa:
+        if self.tipe == Tipe.tanpa: # Kegiatan biasa tidak memiliki nominal maupun kategori transaksi.
             self.nominal = 0
             self.kategori = "-"
             return self
 
-        if self.nominal <= 0:
+        if self.nominal <= 0: # Nominal harus lebih besar dari nol apabila tipe kegiatan adalah pemasukan atau pengeluaran.
             raise ValueError(
                 "nominal wajib lebih dari 0 untuk pemasukan/pengeluaran"
             )
