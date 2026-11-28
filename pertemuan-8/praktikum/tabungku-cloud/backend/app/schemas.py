@@ -84,3 +84,12 @@ class KegiatanOut(KegiatanBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+"""
+Memahami empat skema
+Skema	            Kegunaan
+KegiatanBase	    Struktur dasar data kegiatan.
+KegiatanInput	    Validasi data untuk POST dan PUT.
+KegiatanPatch	    Menerima perubahan sebagian data.
+KegiatanOut	        Struktur respons yang dikirim API ke client.
+"""
