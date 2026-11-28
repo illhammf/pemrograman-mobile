@@ -7,7 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
 
-class Tipe(str, enum.Enum):
+class Tipe(str, enum.Enum): # artinya kolom tipe hanya menggunakan string yang sudah ditentukan di enum ini.
     tanpa = "tanpa"
     pemasukan = "pemasukan"
     pengeluaran = "pengeluaran"
@@ -18,7 +18,8 @@ class Kegiatan(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     judul: Mapped[str] = mapped_column(String(100))
-    tanggal: Mapped[date] = mapped_column(Date, index=True)
+    tanggal: Mapped[date] = mapped_column(Date, index=True) # Kita menggunakan index=True karena query aplikasi nantinya sering melakukan penyaringan berdasarkan tanggal.
+                                                            # Dengan adanya index, database dapat melakukan pencarian berdasarkan tanggal dengan lebih efisien.
     selesai: Mapped[bool] = mapped_column(default=False)
     tipe: Mapped[Tipe] = mapped_column(Enum(Tipe), default=Tipe.tanpa)
     nominal: Mapped[int] = mapped_column(default=0)
