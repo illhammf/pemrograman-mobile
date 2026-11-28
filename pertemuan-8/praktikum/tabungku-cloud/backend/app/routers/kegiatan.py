@@ -155,3 +155,11 @@ def hapus_kegiatan(
     db.delete(_ambil_atau_404(db, kegiatan_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+"""
+Catatan implementasi PATCH: 
+Modul menggunakan RequestValidationError untuk mengubah kesalahan validasi menjadi respons FastAPI 422. 
+Pada kode di atas, kita menggunakan HTTPException dengan status 422 dan detail kesalahan Pydantic. 
+Hasil HTTP-nya tetap 422, tetapi bentuk detail responsnya bisa berbeda dari validasi bawaan FastAPI. 
+Jika ingin sama persis dengan modul, sesuaikan setelah pengujian.
+"""
