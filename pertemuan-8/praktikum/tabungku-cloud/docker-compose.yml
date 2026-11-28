@@ -41,7 +41,8 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ./backend/app:/code/app
+      volumes:
+      - ./backend:/code
     depends_on:
       mysql:
         condition: service_healthy
