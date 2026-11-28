@@ -32,3 +32,20 @@ class Kegiatan(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+
+"""
+Memahami struktur model
+Model Kegiatan merepresentasikan tabel kegiatan pada database MySQL.
+
+Berikut pemetaan kolomnya:
+Kolom	    Tipe Python	        Tipe Database	        Keterangan
+id	        int	                Integer	                Primary key.
+judul	    str	                VARCHAR(100)	        Nama kegiatan.
+tanggal	    date	            DATE	                Tanggal kegiatan.
+selesai	    bool	            BOOLEAN	                Status kegiatan.
+tipe	    Tipe	            ENUM	                Jenis transaksi.
+nominal	    int	                Integer	                Nilai nominal.
+kategori	str	                VARCHAR(30)	            Kategori kegiatan.
+created_at	datetime	        DATETIME	            Waktu pembuatan data.
+updated_at	datetime	        DATETIME	            Waktu pembaruan data.
+"""
