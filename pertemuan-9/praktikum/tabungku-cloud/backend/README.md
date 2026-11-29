@@ -1,919 +1,326 @@
-# TabungKu Cloud - Backend API
+# Backend — TabungKu Cloud
 
-Backend **TabungKu Cloud** merupakan layanan REST API yang dikembangkan menggunakan Python dan FastAPI. Backend ini berfungsi sebagai penghubung antara aplikasi mobile Flutter dengan database MySQL.
+Backend **TabungKu Cloud** merupakan layanan REST API yang dibangun menggunakan **FastAPI**, **SQLAlchemy 2**, **Pydantic**, **Alembic**, dan **MySQL**. Backend ini dikembangkan sebagai bagian dari Praktikum Pemrograman Mobile Pertemuan 9.
 
-Pada praktikum Pemrograman Mobile Pertemuan 8, backend dikembangkan untuk menyediakan endpoint pemeriksaan kesehatan server (*health check*), memeriksa koneksi database, serta memberikan informasi kondisi layanan kepada aplikasi mobile.
+Pada pertemuan ini, pengembangan difokuskan pada penerapan REST API untuk mengelola data kegiatan, validasi data masuk, pengelolaan skema database menggunakan migrasi, serta implementasi operasi CRUD (Create, Read, Update, Delete).
 
-Backend berjalan pada port `8000` dan menggunakan SQLAlchemy sebagai library untuk berkomunikasi dengan database MySQL.
+## 1. Tujuan Pengembangan
 
-## 📌 Daftar Isi
+Pengembangan backend pada praktikum ini bertujuan untuk:
 
-- [Tentang Backend](#-tentang-backend)
-- [Fitur Utama](#-fitur-utama)
-- [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-- [Struktur Folder](#-struktur-folder)
-- [Penjelasan Setiap File](#-penjelasan-setiap-file)
-- [Arsitektur Backend](#-arsitektur-backend)
-- [Alur Kerja Aplikasi](#-alur-kerja-aplikasi)
-- [Endpoint API](#-endpoint-api)
-- [Format Respons API](#-format-respons-api)
-- [Konfigurasi Database](#-konfigurasi-database)
-- [Dockerfile](#-dockerfile)
-- [Persiapan Lingkungan](#-persiapan-lingkungan)
-- [Menjalankan Backend](#-menjalankan-backend)
-- [Pengujian API](#-pengujian-api)
-- [Troubleshooting](#-troubleshooting)
-- [Bagian dari Proyek](#-bagian-dari-proyek)
+- Merancang endpoint REST API berdasarkan resource kegiatan.
+- Menghubungkan aplikasi FastAPI dengan database MySQL menggunakan SQLAlchemy ORM.
+- Mengelola perubahan struktur database menggunakan Alembic.
+- Memvalidasi data dan aturan bisnis menggunakan Pydantic.
+- Mengimplementasikan operasi CRUD secara lengkap.
+- Menambahkan filter, pencarian, dan pagination pada endpoint daftar kegiatan.
+- Menguji endpoint melalui Swagger UI.
 
-## 📖 Tentang Backend
+## 2. Teknologi yang Digunakan
 
-Backend TabungKu Cloud dibuat menggunakan FastAPI untuk menyediakan layanan komunikasi antara aplikasi Flutter dan database MySQL.
-
-Fokus utama backend pada praktikum ini adalah pemeriksaan kondisi layanan melalui endpoint `/health`.
-
-Pemeriksaan dilakukan dengan dua bagian:
-
-1. **API Server:** Memastikan layanan FastAPI dapat menerima dan memproses permintaan.
-2. **Database:** Memastikan backend dapat membuka koneksi ke MySQL dan menjalankan perintah SQL.
-
-Pemeriksaan database dilakukan langsung melalui backend. Aplikasi mobile tidak berkomunikasi langsung dengan MySQL.
-
-Dengan pendekatan ini, aplikasi dapat mengetahui apakah gangguan berasal dari koneksi server atau dari database.
-
-## ✨ Fitur Utama
-
-### 1. REST API
-
-Menyediakan endpoint yang dapat diakses oleh aplikasi Flutter menggunakan protokol HTTP.
-
-### 2. Health Check
-
-Menyediakan endpoint `/health` untuk memeriksa kondisi backend dan database MySQL.
-
-### 3. Database Connection Check
-
-Menggunakan SQLAlchemy untuk membuka koneksi ke MySQL dan menjalankan query pemeriksaan versi database.
-
-### 4. Error Handling
-
-Menggunakan penanganan kesalahan untuk membedakan kondisi database normal dan bermasalah.
-
-- HTTP 200: Pemeriksaan berhasil.
-- HTTP 503: Layanan belum dapat memenuhi permintaan karena database mengalami gangguan.
-
-### 5. API Documentation
-
-Menyediakan dokumentasi API otomatis melalui Swagger UI yang dapat diakses pada `/docs`.
-
-## 🛠️ Teknologi yang Digunakan
-
-| Teknologi | Kegunaan |
+| Teknologi | Fungsi |
 |---|---|
-| Python 3.12 | Bahasa pemrograman backend |
-| FastAPI | Framework REST API |
+| Python | Bahasa pemrograman backend |
+| FastAPI | Framework untuk membangun REST API |
+| SQLAlchemy 2 | ORM untuk mengelola database |
+| Pydantic | Validasi dan serialisasi data |
+| Alembic | Pengelolaan migrasi database |
+| MySQL 8.4 | Sistem manajemen basis data |
 | Uvicorn | ASGI server untuk menjalankan FastAPI |
-| Pydantic Settings | Membaca konfigurasi dari environment variable |
-| SQLAlchemy | Mengelola koneksi dan eksekusi SQL |
-| PyMySQL | Driver komunikasi Python dengan MySQL |
-| Cryptography | Dependensi kriptografi yang digunakan oleh lingkungan Python |
-| MySQL 8.4 | Sistem manajemen database |
-| Docker | Menjalankan backend dalam container |
+| Docker | Lingkungan eksekusi aplikasi |
+| Swagger UI | Dokumentasi dan pengujian endpoint API |
+| Adminer | Antarmuka pengelolaan database |
 
-## 📁 Struktur Folder
-
-Struktur direktori backend:
+## 3. Struktur Folder Backend
 
 ```text
 backend/
+├── alembic/
+│   ├── versions/
+│   │   └── 0001_buat_tabel_kegiatan.py
+│   ├── env.py
+│   └── script.py.mako
+│
 ├── app/
+│   ├── routers/
+│   │   ├── __init__.py
+│   │   ├── health.py
+│   │   └── kegiatan.py
+│   │
 │   ├── __init__.py
 │   ├── config.py
 │   ├── database.py
-│   └── main.py
+│   ├── main.py
+│   ├── models.py
+│   └── schemas.py
+│
+├── screenshots-per9/
 ├── .dockerignore
+├── alembic.ini
 ├── Dockerfile
 ├── requirements.txt
-└── README.md
+└── start.sh
 ```
 
-### Penjelasan Struktur
+### Penjelasan Komponen
 
-| File/Folder | Fungsi |
-|---|---|
-| `app/` | Menyimpan kode utama backend |
-| `app/__init__.py` | Menandai direktori `app` sebagai Python package |
-| `app/config.py` | Mengelola konfigurasi aplikasi dan database |
-| `app/database.py` | Membuat SQLAlchemy engine untuk koneksi database |
-| `app/main.py` | Mendefinisikan aplikasi FastAPI dan endpoint API |
-| `.dockerignore` | Menentukan file yang tidak perlu dikirim ke Docker build context |
-| `Dockerfile` | Instruksi untuk membangun image backend |
-| `requirements.txt` | Daftar dependensi Python |
-| `README.md` | Dokumentasi backend |
+- **app/main.py** — Entry point aplikasi FastAPI dan tempat pendaftaran router.
+- **app/config.py** — Mengelola konfigurasi aplikasi dan koneksi database.
+- **app/database.py** — Membuat koneksi SQLAlchemy, session database, Base, dan dependency `get_db`.
+- **app/models.py** — Mendefinisikan model ORM untuk tabel kegiatan dan tipe kegiatan.
+- **app/schemas.py** — Mendefinisikan skema Pydantic untuk input, output, dan validasi data.
+- **app/routers/health.py** — Menyediakan endpoint pemeriksaan kesehatan API dan koneksi database.
+- **app/routers/kegiatan.py** — Menangani endpoint CRUD kegiatan.
+- **alembic/** — Menyimpan konfigurasi dan riwayat migrasi database.
+- **requirements.txt** — Daftar dependensi Python.
+- **Dockerfile** — Konfigurasi image backend.
+- **start.sh** — Menjalankan migrasi database sebelum memulai server API.
+- **screenshots-per9/** — Dokumentasi visual proses pengembangan dan pengujian backend.
 
-## 🧩 Penjelasan Setiap File
+## 4. Konfigurasi Database
 
-### 1. `app/__init__.py`
+Backend menggunakan MySQL sebagai penyimpanan data utama.
 
-File ini digunakan untuk menandai direktori `app` sebagai Python package.
+Konfigurasi koneksi database dikelola melalui file `.env` pada direktori utama project dan dibaca oleh konfigurasi aplikasi.
 
-Dengan adanya file tersebut, modul di dalam direktori `app` dapat diorganisasikan dan diimpor menggunakan struktur package Python.
+Contoh variabel konfigurasi:
 
-File ini sengaja dibiarkan kosong karena tidak membutuhkan konfigurasi tambahan.
-
-### 2. `app/config.py`
-
-File ini bertanggung jawab mengelola konfigurasi aplikasi, terutama alamat koneksi database.
-
-Kode:
-
-```python
-from pydantic_settings import BaseSettings
-
-
-class Settings(BaseSettings):
-    """Konfigurasi dibaca dari environment variable."""
-
-    database_url: str = (
-        "mysql+pymysql://tabungku:rahasia_tabungku@localhost:3307/tabungku"
-    )
-
-
-settings = Settings()
+```env
+DB_HOST=mysql
+DB_PORT=3306
+DB_NAME=tabungku
+DB_USER=tabungku
+DB_PASSWORD=password
 ```
 
-**Penjelasan kode:**
+Sesuaikan nilai konfigurasi dengan isi `.env` project yang digunakan.
 
-- `BaseSettings`: Class dari Pydantic Settings untuk membaca konfigurasi aplikasi dari environment variable.
-- `class Settings`: Mendefinisikan kumpulan pengaturan yang dibutuhkan backend.
-- `database_url`: Menyimpan alamat koneksi database MySQL.
-- `mysql+pymysql`: Menentukan bahwa SQLAlchemy menggunakan MySQL melalui driver PyMySQL.
-- `tabungku:rahasia_tabungku`: Username dan password pada konfigurasi default.
-- `localhost:3307`: Host dan port database untuk koneksi dari lingkungan host komputer.
-- `/tabungku`: Nama database yang digunakan.
-- `settings = Settings()`: Membuat objek konfigurasi agar dapat digunakan oleh file lain.
+Koneksi database dibuat menggunakan SQLAlchemy dengan `pool_pre_ping=True` untuk membantu memeriksa koneksi sebelum digunakan.
 
-**Catatan:** Pydantic Settings secara otomatis dapat membaca environment variable `DATABASE_URL` untuk field `database_url`. Jika variabel tersebut tersedia, nilainya digunakan sebagai konfigurasi.
+Selain itu, `SessionLocal` digunakan untuk membuat session database. Dependency `get_db` memastikan setiap request memperoleh session sendiri dan session ditutup setelah request selesai.
 
-Nilai koneksi yang ditulis langsung di kode merupakan nilai default, bukan tempat menyimpan kredensial produksi. Untuk lingkungan Docker, gunakan konfigurasi dari `.env` melalui Docker Compose. Jangan membagikan password database atau memasukkannya ke dokumentasi publik.
+## 5. Model Database
 
-### 3. `app/database.py`
+Model utama yang digunakan adalah `Kegiatan`.
 
-File ini digunakan untuk membuat koneksi database menggunakan SQLAlchemy.
+Tabel `kegiatan` menyimpan informasi aktivitas pengguna, termasuk aktivitas biasa, pemasukan, dan pengeluaran.
 
-Kode:
-
-```python
-from sqlalchemy import create_engine
-
-from .config import settings
-
-
-# Memeriksa koneksi sebelum digunakan.
-engine = create_engine(
-    settings.database_url,
-    pool_pre_ping=True,
-)
-```
-
-**Penjelasan kode:**
-
-- `create_engine`: Fungsi SQLAlchemy untuk membuat engine yang mengatur komunikasi dengan database.
-- `settings`: Mengambil konfigurasi database dari `config.py`.
-- `settings.database_url`: Memberikan alamat koneksi database kepada SQLAlchemy.
-- `pool_pre_ping=True`: Mengaktifkan pemeriksaan koneksi sebelum koneksi yang tersimpan dalam connection pool digunakan.
-
-**Apa itu Engine?**
-
-Engine merupakan komponen SQLAlchemy yang mengatur bagaimana aplikasi memperoleh dan menggunakan koneksi database.
-
-Engine bukan database itu sendiri. Engine menjadi penghubung antara kode Python dengan database MySQL.
-
-**Mengapa menggunakan `pool_pre_ping`?**
-
-Koneksi database dapat terputus karena berbagai kondisi, misalnya server MySQL dihentikan atau koneksi yang tersimpan sudah tidak aktif.
-
-Dengan `pool_pre_ping=True`, SQLAlchemy memeriksa koneksi sebelum menggunakannya sehingga koneksi yang sudah tidak valid dapat diketahui lebih awal.
-
-### 4. `app/main.py`
-
-File ini merupakan bagian utama backend karena berisi inisialisasi FastAPI, endpoint, proses pemeriksaan database, dan penanganan kesalahan.
-
-#### A. Import Library
-
-```python
-from datetime import datetime
-
-from fastapi import FastAPI, HTTPException
-from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
-
-from .database import engine
-```
-
-Penjelasan:
-
-| Import | Fungsi |
-|---|---|
-| `datetime` | Mengambil waktu dari sistem server |
-| `FastAPI` | Membuat aplikasi API |
-| `HTTPException` | Menghasilkan respons HTTP ketika terjadi kesalahan |
-| `text` | Membuat pernyataan SQL tekstual |
-| `SQLAlchemyError` | Menangani kesalahan yang berasal dari SQLAlchemy |
-| `engine` | Mengakses engine database yang dibuat di `database.py` |
-
-#### B. Inisialisasi FastAPI
-
-```python
-app = FastAPI(
-    title="TabungKu API",
-    version="0.1.0",
-)
-```
-
-Kode tersebut membuat instance aplikasi FastAPI.
-
-- `app`: Objek utama aplikasi yang digunakan Uvicorn.
-- `title`: Nama API yang ditampilkan pada dokumentasi Swagger.
-- `version`: Versi aplikasi API.
-
-Informasi tersebut juga digunakan oleh dokumentasi otomatis FastAPI.
-
-#### C. Endpoint Beranda
-
-```python
-@app.get("/")
-def beranda():
-    return {
-        "pesan": "Selamat datang di TabungKu API. Dokumentasi: /docs"
-    }
-```
-
-Penjelasan:
-
-- `@app.get("/")`: Membuat endpoint dengan metode HTTP GET pada alamat `/`.
-- `def beranda()`: Fungsi yang dijalankan ketika endpoint diakses.
-- `return`: Mengembalikan data dalam bentuk dictionary Python yang kemudian dikonversi menjadi JSON oleh FastAPI.
-
-Endpoint ini berfungsi sebagai halaman informasi sederhana untuk menunjukkan bahwa API tersedia.
-
-Contoh akses:
-
-```text
-http://localhost:8000/
-```
-
-Contoh respons:
-
-```json
-{
-  "pesan": "Selamat datang di TabungKu API. Dokumentasi: /docs"
-}
-```
-
-#### D. Endpoint Health Check
-
-Bagian ini merupakan fungsi utama backend pada praktikum.
-
-```python
-@app.get("/health")
-def health():
-    """Memeriksa status API dan koneksi database MySQL."""
-
-    waktu_server = datetime.now().isoformat(timespec="seconds")
-
-    try:
-        with engine.connect() as koneksi:
-            hasil = koneksi.execute(text("SELECT VERSION()"))
-            mysql_version = hasil.scalar_one()
-
-        return {
-            "status": "ok",
-            "waktu_server": waktu_server,
-            "database": "connected",
-            "mysql_version": mysql_version,
-        }
-
-    except SQLAlchemyError as error:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "status": "error",
-                "waktu_server": waktu_server,
-                "database": "error",
-                "detail": str(error),
-            },
-        ) from error
-```
-
-**Penjelasan setiap bagian:**
-
-1. `@app.get("/health")`
-
-   Membuat endpoint GET dengan alamat `/health`. Endpoint ini digunakan untuk memeriksa kondisi layanan backend.
-
-2. `datetime.now()`
-
-   Mengambil waktu saat pemeriksaan dilakukan berdasarkan waktu sistem server.
-
-3. `.isoformat(timespec="seconds")`
-
-   Mengubah waktu menjadi format ISO 8601 dengan ketelitian sampai detik.
-
-4. `try`
-
-   Menandai blok kode yang akan dijalankan selama pemeriksaan database.
-
-5. `engine.connect()`
-
-   Membuka koneksi ke database menggunakan SQLAlchemy.
-
-6. `with`
-
-   Mengelola koneksi sehingga koneksi akan ditutup kembali setelah blok selesai dijalankan.
-
-7. `text("SELECT VERSION()")`
-
-   Menyiapkan perintah SQL untuk mengambil informasi versi MySQL.
-
-8. `koneksi.execute()`
-
-   Menjalankan perintah SQL pada database.
-
-9. `hasil.scalar_one()`
-
-   Mengambil satu nilai hasil query. Pada pemeriksaan ini, nilainya merupakan versi MySQL.
-
-10. `return`
-
-    Mengembalikan informasi bahwa API dan database berhasil diperiksa.
-
-11. `except SQLAlchemyError`
-
-    Menangkap kesalahan yang berasal dari SQLAlchemy, misalnya ketika koneksi database gagal.
-
-12. `HTTPException(status_code=503)`
-
-    Menghasilkan respons HTTP 503 ketika database tidak dapat diakses.
-
-13. `detail`
-
-    Mengirim informasi status, waktu pemeriksaan, kondisi database, dan detail kesalahan.
-
-14. `from error`
-
-    Mempertahankan hubungan antara exception HTTP yang dilempar dengan kesalahan SQLAlchemy yang menjadi penyebabnya.
-
-**Mengapa menggunakan `SELECT VERSION()`?**
-
-Query tersebut digunakan untuk memastikan bahwa backend tidak hanya berhasil membuka koneksi, tetapi juga dapat menjalankan perintah SQL dan menerima hasil dari MySQL.
-
-Dengan demikian, pemeriksaan database tidak hanya mengandalkan keberadaan container.
-
-### 5. `requirements.txt`
-
-File ini berisi daftar library Python yang diperlukan oleh backend.
-
-Isi:
-
-```text
-fastapi==0.142.2
-uvicorn[standard]==0.54.0
-pydantic-settings==2.15.0
-SQLAlchemy==2.1.3
-PyMySQL==1.2.3
-cryptography==50.0.2
-```
-
-Penjelasan:
-
-| Dependensi | Fungsi |
-|---|---|
-| `fastapi` | Framework untuk membangun REST API |
-| `uvicorn[standard]` | Menjalankan aplikasi FastAPI sebagai ASGI server |
-| `pydantic-settings` | Mengelola konfigurasi melalui environment variable |
-| `SQLAlchemy` | Mengatur koneksi dan eksekusi query database |
-| `PyMySQL` | Driver Python untuk MySQL |
-| `cryptography` | Library kriptografi yang menjadi dependensi lingkungan |
-
-Tanda `==` digunakan untuk menetapkan versi tertentu sehingga lingkungan pengembangan lebih konsisten.
-
-### 6. `.dockerignore`
-
-File ini menentukan file dan direktori yang tidak perlu dimasukkan ke Docker build context.
-
-Isi:
-
-```text
-__pycache__/
-*.pyc
-.venv/
-venv/
-.env
-.git/
-```
-
-Penjelasan:
-
-| Pola | Fungsi |
-|---|---|
-| `__pycache__/` | Mengabaikan cache Python |
-| `*.pyc` | Mengabaikan file bytecode Python |
-| `.venv/` | Mengabaikan virtual environment |
-| `venv/` | Mengabaikan virtual environment alternatif |
-| `.env` | Mengabaikan file konfigurasi rahasia |
-| `.git/` | Mengabaikan metadata Git |
-
-Dengan `.dockerignore`, proses build menjadi lebih efisien dan file yang tidak diperlukan tidak ikut dikirim ke Docker build context.
-
-## 🏗️ Arsitektur Backend
-
-Secara umum, arsitektur TabungKu Cloud terdiri dari tiga komponen utama:
-
-```text
-┌─────────────────────────────┐
-│       Flutter Mobile        │
-│                             │
-│  Menampilkan status server   │
-└──────────────┬──────────────┘
-               │
-               │ HTTP GET /health
-               ▼
-┌─────────────────────────────┐
-│        FastAPI Backend      │
-│                             │
-│  main.py                    │
-│  config.py                  │
-│  database.py                │
-└──────────────┬──────────────┘
-               │
-               │ SQLAlchemy
-               │ SELECT VERSION()
-               ▼
-┌─────────────────────────────┐
-│          MySQL 8.4          │
-│                             │
-│       Database TabungKu     │
-└─────────────────────────────┘
-```
-
-**Penjelasan arsitektur:**
-
-1. Flutter mengirim permintaan HTTP ke backend.
-2. FastAPI menerima permintaan melalui endpoint `/health`.
-3. Backend mencoba membuka koneksi database.
-4. SQLAlchemy menjalankan query pemeriksaan.
-5. MySQL mengembalikan informasi versi database jika berhasil.
-6. FastAPI mengirimkan respons JSON kepada Flutter.
-7. Flutter menampilkan hasil pemeriksaan kepada pengguna.
-
-Aplikasi Flutter tidak mengakses database MySQL secara langsung. Seluruh komunikasi database dilakukan melalui backend.
-
-## 🔄 Alur Kerja Aplikasi
-
-Berikut urutan proses ketika aplikasi melakukan pemeriksaan status server:
-
-1. Pengguna membuka halaman Status Server pada aplikasi Flutter.
-2. Flutter mengirim HTTP GET ke endpoint `/health`.
-3. FastAPI menerima permintaan.
-4. Backend mengambil waktu server.
-5. SQLAlchemy mencoba membuka koneksi MySQL.
-6. Backend menjalankan query `SELECT VERSION()`.
-7. Jika query berhasil, backend mengembalikan HTTP 200.
-8. Jika terjadi kesalahan database, backend mengembalikan HTTP 503.
-9. Flutter membaca respons dan memperbarui tampilan status API serta database.
-
-Dengan alur tersebut, aplikasi dapat menampilkan status API dan database secara terpisah.
-
-## 🌐 Endpoint API
-
-Backend menyediakan dua endpoint utama.
-
-| Metode | Endpoint | Fungsi |
+| Kolom | Tipe Data | Keterangan |
 |---|---|---|
-| GET | `/` | Menampilkan informasi beranda API |
-| GET | `/health` | Memeriksa kondisi API dan database |
+| id | Integer | Primary key |
+| judul | VARCHAR(100) | Nama kegiatan |
+| tanggal | DATE | Tanggal kegiatan |
+| selesai | BOOLEAN | Status penyelesaian |
+| tipe | ENUM | Jenis kegiatan |
+| nominal | Integer | Nilai transaksi |
+| kategori | VARCHAR(30) | Kategori kegiatan |
+| created_at | DATETIME | Waktu data dibuat |
+| updated_at | DATETIME | Waktu data diperbarui |
 
-### 1. Endpoint Beranda
+### Jenis Kegiatan
 
-```http
-GET /
-```
+Aplikasi menggunakan tiga jenis kegiatan:
 
-Digunakan untuk memastikan endpoint utama API dapat diakses.
-
-### 2. Endpoint Health Check
-
-```http
-GET /health
-```
-
-Digunakan untuk memeriksa kondisi backend dan database MySQL.
-
-Endpoint ini mengembalikan informasi status API, waktu server, status database, dan versi MySQL apabila koneksi berhasil.
-
-## 📦 Format Respons API
-
-### Kondisi Berhasil — HTTP 200
-
-Ketika koneksi database berhasil dan query dapat dijalankan, backend memberikan respons seperti berikut:
-
-```json
-{
-  "status": "ok",
-  "waktu_server": "2026-11-16T20:00:00",
-  "database": "connected",
-  "mysql_version": "8.4.13"
-}
-```
-
-Penjelasan field:
-
-| Field | Keterangan |
+| Tipe | Keterangan |
 |---|---|
-| `status` | Status pemeriksaan backend |
-| `waktu_server` | Waktu ketika pemeriksaan dilakukan |
-| `database` | Status koneksi database |
-| `mysql_version` | Versi MySQL yang berhasil diperoleh |
+| `tanpa` | Kegiatan biasa tanpa transaksi |
+| `pemasukan` | Kegiatan yang menghasilkan pemasukan |
+| `pengeluaran` | Kegiatan yang menghasilkan pengeluaran |
 
-### Kondisi Database Bermasalah — HTTP 503
+Model SQLAlchemy menggunakan pendekatan deklaratif dengan `Mapped` dan `mapped_column`.
 
-Ketika backend tidak dapat mengakses MySQL, respons yang diberikan berbentuk:
+## 6. Migrasi Database dengan Alembic
 
-```json
-{
-  "detail": {
-    "status": "error",
-    "waktu_server": "2026-11-16T20:00:00",
-    "database": "error",
-    "detail": "Informasi kesalahan koneksi database"
-  }
-}
-```
+Alembic digunakan untuk mengelola perubahan struktur database secara terkontrol.
 
-Penjelasan:
-
-| Field | Keterangan |
-|---|---|
-| `detail` | Pembungkus informasi kesalahan HTTP dari FastAPI |
-| `status` | Menunjukkan pemeriksaan mengalami kesalahan |
-| `waktu_server` | Waktu ketika pemeriksaan dilakukan |
-| `database` | Menunjukkan database mengalami masalah |
-| `detail` | Informasi kesalahan dari SQLAlchemy |
-
-**Mengapa HTTP 503?**
-
-HTTP 503 (*Service Unavailable*) menunjukkan bahwa layanan belum dapat memenuhi permintaan untuk sementara waktu.
-
-Pada implementasi ini, API masih dapat menerima dan memproses permintaan, tetapi pemeriksaan database gagal. Oleh karena itu, aplikasi dapat membedakan gangguan database dari gangguan koneksi API.
-
-## 🗄️ Konfigurasi Database
-
-Backend menggunakan MySQL 8.4 sebagai sistem manajemen database.
-
-Koneksi database dikelola melalui SQLAlchemy dan driver PyMySQL.
-
-Format alamat koneksi:
+Migrasi pertama menggunakan revisi:
 
 ```text
-mysql+pymysql://USERNAME:PASSWORD@HOST:PORT/NAMA_DATABASE
+0001_buat_tabel_kegiatan.py
 ```
 
-Contoh konfigurasi pada lingkungan host komputer:
+Revisi tersebut bertugas membuat tabel `kegiatan` beserta kolom dan indeks tanggal.
 
-```text
-mysql+pymysql://tabungku:YOUR_PASSWORD@127.0.0.1:3307/tabungku
+Beberapa perintah Alembic yang digunakan:
+
+```bash
+# Melihat revisi yang sedang aktif
+docker compose exec api alembic current
+
+# Menjalankan seluruh migrasi yang belum diterapkan
+docker compose exec api alembic upgrade head
+
+# Memeriksa kesesuaian model dengan database
+docker compose exec api alembic check
 ```
 
-Contoh konfigurasi pada lingkungan Docker Compose:
+Migrasi juga dijalankan otomatis melalui `start.sh` ketika container API dimulai.
 
-```text
-mysql+pymysql://tabungku:YOUR_PASSWORD@mysql:3306/tabungku
-```
+Urutan proses startup:
 
-Perbedaan alamat tersebut terjadi karena:
+1. Container API dijalankan.
+2. Script `start.sh` dieksekusi.
+3. Alembic menjalankan `upgrade head`.
+4. Setelah migrasi berhasil, Uvicorn menjalankan FastAPI.
 
-- `127.0.0.1:3307` digunakan ketika backend berjalan langsung di komputer host.
-- `mysql:3306` digunakan ketika backend berjalan di dalam jaringan Docker Compose dan mengakses service MySQL berdasarkan nama servicenya.
+Penggunaan `set -e` pada script memastikan proses startup berhenti apabila migrasi mengalami kegagalan.
 
-Konfigurasi database dapat diberikan melalui environment variable `DATABASE_URL`.
+## 7. Validasi Data dengan Pydantic
 
-**Penting:** Jangan menyimpan password asli di README, repository publik, atau file konfigurasi yang ikut di-commit.
+Pydantic digunakan untuk memeriksa data yang diterima dari client sebelum diproses oleh backend.
 
-## 🐳 Dockerfile
+Skema yang digunakan:
 
-Dockerfile digunakan untuk membangun image backend agar aplikasi dapat dijalankan dalam container Docker.
-
-Isi Dockerfile:
-
-```dockerfile
-FROM python:3.12-slim
-
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
-
-WORKDIR /code
-
-# Pasang dependensi terlebih dahulu.
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-# Salin kode backend.
-COPY . .
-
-EXPOSE 8000
-
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
-```
-
-**Penjelasan setiap instruksi:**
-
-| Instruksi | Fungsi |
+| Skema | Fungsi |
 |---|---|
-| `FROM python:3.12-slim` | Menggunakan image dasar Python 3.12 versi slim |
-| `ENV PYTHONDONTWRITEBYTECODE=1` | Mencegah Python membuat file bytecode `.pyc` |
-| `ENV PYTHONUNBUFFERED=1` | Membuat output Python dikirim tanpa menunggu buffer |
-| `WORKDIR /code` | Menetapkan direktori kerja di dalam container |
-| `COPY requirements.txt .` | Menyalin daftar dependensi ke container |
-| `RUN pip install ...` | Menginstal seluruh dependensi Python |
-| `COPY . .` | Menyalin kode backend ke container |
-| `EXPOSE 8000` | Mendokumentasikan port yang digunakan aplikasi |
-| `CMD [...]` | Menentukan perintah untuk menjalankan Uvicorn |
+| `KegiatanBase` | Struktur dasar data kegiatan |
+| `KegiatanInput` | Validasi data untuk POST dan PUT |
+| `KegiatanPatch` | Data parsial untuk PATCH |
+| `KegiatanOut` | Format data yang dikembalikan API |
 
-**Mengapa dependensi disalin lebih dahulu?**
+### Aturan Validasi
 
-Docker dapat memanfaatkan cache build. Jika kode aplikasi berubah tetapi `requirements.txt` tidak berubah, tahap instalasi dependensi dapat menggunakan cache sehingga proses build lebih efisien.
+Backend menerapkan beberapa aturan bisnis:
 
-**Mengapa menggunakan `0.0.0.0`?**
+1. Judul kegiatan tidak boleh kosong atau hanya berisi spasi.
+2. Judul kegiatan dibatasi maksimal 100 karakter.
+3. Nominal tidak boleh negatif.
+4. Nominal untuk pemasukan dan pengeluaran harus lebih dari nol.
+5. Kegiatan pemasukan menggunakan kategori `-`.
+6. Kegiatan pengeluaran hanya menerima kategori:
+   - Makan
+   - Transport
+   - Belajar
+   - Hiburan
+   - Lainnya
+7. Kegiatan dengan tipe `tanpa` tidak memerlukan nominal transaksi dan kategori akan dinormalisasi menjadi `-`.
 
-Alamat `0.0.0.0` memungkinkan Uvicorn menerima koneksi melalui antarmuka jaringan container, sehingga port backend dapat diakses melalui pemetaan port Docker.
+Jika data tidak memenuhi aturan validasi, FastAPI mengembalikan HTTP `422 Unprocessable Entity`.
 
-**Apa fungsi `--reload`?**
+### Validasi PATCH
 
-Opsi tersebut mengaktifkan pemantauan perubahan kode agar server dapat dimulai ulang secara otomatis ketika file aplikasi berubah. Opsi ini cocok untuk pengembangan, bukan konfigurasi produksi.
+Endpoint PATCH menerapkan validasi ulang terhadap gabungan data lama dan perubahan yang dikirim.
 
-## ⚙️ Persiapan Lingkungan
+Dengan demikian, perubahan parsial tetap mengikuti aturan bisnis yang sama dengan POST dan PUT.
 
-Sebelum menjalankan backend secara mandiri, pastikan sudah tersedia:
+Contohnya, perubahan nominal pengeluaran menjadi nol akan ditolak dengan HTTP `422`.
 
-- Python 3.12.
-- pip.
-- Docker dan Docker Compose untuk menjalankan seluruh layanan.
-- MySQL 8.4 jika backend dijalankan tanpa Docker.
+## 8. Dokumentasi Endpoint API
 
-Periksa versi Python:
+Backend menyediakan endpoint pemeriksaan kesehatan dan pengelolaan kegiatan.
+
+### Health Check
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/health` | Memeriksa status API dan koneksi database |
+
+### Kegiatan
+
+| Method | Endpoint | Fungsi | Status Sukses |
+|---|---|---|---|
+| GET | `/kegiatan` | Mengambil daftar kegiatan | 200 |
+| POST | `/kegiatan` | Menambahkan kegiatan | 201 |
+| GET | `/kegiatan/{kegiatan_id}` | Mengambil detail kegiatan | 200 |
+| PUT | `/kegiatan/{kegiatan_id}` | Mengganti seluruh data kegiatan | 200 |
+| PATCH | `/kegiatan/{kegiatan_id}` | Mengubah sebagian data kegiatan | 200 |
+| DELETE | `/kegiatan/{kegiatan_id}` | Menghapus kegiatan | 204 |
+
+### Parameter GET `/kegiatan`
+
+Endpoint daftar kegiatan mendukung beberapa parameter opsional:
+
+| Parameter | Tipe | Fungsi |
+|---|---|---|
+| tanggal | Date | Filter berdasarkan tanggal |
+| tipe | Enum | Filter berdasarkan jenis kegiatan |
+| q | String | Pencarian berdasarkan judul |
+| limit | Integer | Membatasi jumlah data yang dikembalikan |
+| offset | Integer | Menentukan posisi awal pengambilan data |
+
+Nilai default `limit` adalah 50, dengan batas maksimal 200 data.
+
+Endpoint juga mengembalikan header `X-Total-Count` yang berisi jumlah data yang sesuai dengan filter sebelum pagination diterapkan.
+
+## 9. Menjalankan Backend
+
+Seluruh layanan dijalankan melalui Docker Compose dari direktori utama project `tabungku-cloud`.
 
 ```bash
-python3 --version
-```
-
-Periksa pip:
-
-```bash
-pip --version
-```
-
-## ▶️ Menjalankan Backend
-
-Terdapat dua cara menjalankan backend, yaitu menggunakan Docker Compose atau menjalankannya secara langsung melalui Python.
-
-### 1. Menjalankan Menggunakan Docker Compose
-
-Cara ini merupakan metode utama yang digunakan pada proyek TabungKu Cloud.
-
-Masuk ke direktori utama proyek:
-
-```bash
-cd tabungku-cloud
-```
-
-Bangun dan jalankan seluruh layanan:
-
-```bash
+# Membangun dan menjalankan container
 docker compose up -d --build
-```
 
-Periksa kondisi container:
-
-```bash
+# Melihat status container
 docker compose ps
+
+# Melihat log API
+docker compose logs -f api
 ```
 
-Periksa log backend:
+Jika container sudah berjalan, backend dapat diakses melalui alamat berikut:
+
+| Layanan | Alamat |
+|---|---|
+| FastAPI | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/docs |
+| ReDoc | http://localhost:8000/redoc |
+| Adminer | http://localhost:8081 |
+
+Untuk menghentikan seluruh layanan:
 
 ```bash
-docker compose logs api
+docker compose down
 ```
 
-Jika backend berjalan normal, layanan API dapat diakses melalui:
+## 10. Pengujian API dengan Swagger UI
 
-```text
-http://localhost:8000
-```
+Pengujian dilakukan menggunakan Swagger UI yang disediakan oleh FastAPI.
 
-### 2. Menjalankan Backend Secara Langsung
-
-Cara ini digunakan apabila ingin menjalankan backend tanpa membangun container API.
-
-Masuk ke direktori backend:
-
-```bash
-cd backend
-```
-
-Buat virtual environment:
-
-```bash
-python3 -m venv .venv
-```
-
-Aktifkan virtual environment pada Linux atau WSL:
-
-```bash
-source .venv/bin/activate
-```
-
-Instal dependensi:
-
-```bash
-pip install -r requirements.txt
-```
-
-Siapkan environment variable `DATABASE_URL` dengan alamat MySQL yang dapat dijangkau dari host komputer.
-
-Contoh untuk lingkungan host:
-
-```bash
-export DATABASE_URL="mysql+pymysql://tabungku:YOUR_PASSWORD@127.0.0.1:3307/tabungku"
-```
-
-Jalankan backend:
-
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-```
-
-**Catatan:** Pastikan MySQL sudah berjalan dan alamat koneksi database sesuai dengan lingkungan yang digunakan.
-
-## 🧪 Pengujian API
-
-Setelah backend berjalan, lakukan pemeriksaan berikut.
-
-### 1. Membuka Swagger UI
-
-Akses:
+Alamat:
 
 ```text
 http://localhost:8000/docs
 ```
 
-Swagger UI menyediakan dokumentasi API interaktif yang dibuat otomatis oleh FastAPI.
+Pengujian mencakup operasi CRUD, validasi input, filter tanggal, dan pagination.
 
-Melalui halaman tersebut, pengguna dapat melihat endpoint yang tersedia dan mencoba mengirim permintaan HTTP.
+### Hasil Pengujian
 
-### 2. Menguji Endpoint Beranda
+| No. | Skenario Pengujian | Hasil yang Diperoleh | Status |
+|---:|---|---|---|
+| 1 | POST kegiatan pengeluaran | HTTP 201 Created | PASS |
+| 2 | POST pemasukan dengan kategori Makan | HTTP 201, kategori dinormalisasi menjadi `-` | PASS |
+| 3 | POST dengan judul berisi spasi | HTTP 422, judul wajib diisi | PASS |
+| 4 | POST pengeluaran dengan kategori tidak valid | HTTP 422, kategori ditolak | PASS |
+| 5 | PATCH mengubah status selesai | HTTP 200, status berhasil diperbarui | PASS |
+| 6 | PATCH nominal tidak valid | HTTP 422, perubahan ditolak | PASS |
+| 7 | GET daftar kegiatan dengan filter dan pagination | HTTP 200, pagination dan `X-Total-Count` sesuai | PASS |
+| 8 | DELETE kegiatan | HTTP 204, data berhasil dihapus | PASS |
+| 9 | Verifikasi DELETE | HTTP 404, data tidak ditemukan | PASS |
 
-Jalankan:
+**Kesimpulan pengujian:** Seluruh sembilan pemeriksaan yang didokumentasikan berhasil sesuai hasil pengujian pada Swagger UI.
 
-```bash
-curl http://localhost:8000/
-```
+## 11. Dokumentasi Screenshot
 
-Pastikan respons JSON informasi beranda muncul.
-
-### 3. Menguji Health Check
-
-Jalankan:
-
-```bash
-curl -i http://localhost:8000/health
-```
-
-Jika API dan database terhubung, respons HTTP yang diharapkan adalah:
+Bukti implementasi dan pengujian backend disimpan pada direktori:
 
 ```text
-HTTP/1.1 200 OK
+backend/screenshots-per9/
 ```
 
-Jika database tidak dapat diakses, respons yang diharapkan adalah:
+Screenshot digunakan untuk mendokumentasikan proses pengembangan, konfigurasi, serta hasil pengujian endpoint API.
 
-```text
-HTTP/1.1 503 Service Unavailable
-```
+## 12. Kesimpulan
 
-### 4. Menguji Ketika Database Dihentikan
+Pada Praktikum Pemrograman Mobile Pertemuan 9, backend TabungKu Cloud berhasil dikembangkan menggunakan FastAPI, SQLAlchemy, Pydantic, Alembic, dan MySQL.
 
-Dari direktori utama proyek:
+Implementasi telah mencakup pengelolaan session database, pemetaan model ORM, migrasi database, validasi aturan bisnis, serta endpoint CRUD lengkap dengan filter dan pagination.
 
-```bash
-docker compose stop mysql
-```
-
-Kemudian periksa endpoint:
-
-```bash
-curl -i http://localhost:8000/health
-```
-
-API seharusnya masih dapat diakses, tetapi pemeriksaan database menghasilkan HTTP 503.
-
-### 5. Mengaktifkan Kembali Database
-
-Jalankan:
-
-```bash
-docker compose start mysql
-```
-
-Periksa kondisi container:
-
-```bash
-docker compose ps
-```
-
-Tunggu sampai MySQL kembali dalam kondisi `healthy`, kemudian jalankan kembali:
-
-```bash
-curl -i http://localhost:8000/health
-```
-
-Respons yang diharapkan kembali menjadi HTTP 200.
-
-## 🔧 Troubleshooting
-
-### 1. Backend Tidak Dapat Dijalankan
-
-Periksa log backend:
-
-```bash
-docker compose logs api
-```
-
-Pastikan image berhasil dibangun dan dependensi telah terinstal.
-
-### 2. Koneksi Database Gagal
-
-Periksa status MySQL:
-
-```bash
-docker compose ps
-```
-
-Periksa log database:
-
-```bash
-docker compose logs mysql
-```
-
-Pastikan konfigurasi `DATABASE_URL`, username, password, nama database, dan alamat host sudah benar.
-
-### 3. Endpoint Menghasilkan HTTP 503
-
-Periksa apakah MySQL sedang berjalan dan sudah dalam kondisi sehat.
-
-```bash
-docker compose ps
-```
-
-Jika MySQL berhenti:
-
-```bash
-docker compose start mysql
-```
-
-Tunggu sampai proses pemulihan selesai.
-
-### 4. Port 8000 Sudah Digunakan
-
-Periksa apakah ada proses lain yang menggunakan port 8000.
-
-Pastikan tidak ada layanan lain yang bertabrakan dengan port backend.
-
-### 5. Perubahan Kode Tidak Terlihat
-
-Periksa log backend:
-
-```bash
-docker compose logs -f api
-```
-
-Jika diperlukan, bangun ulang image:
-
-```bash
-docker compose up -d --build api
-```
-
-## 📂 Bagian dari Proyek
-
-Backend ini merupakan salah satu komponen dari proyek praktikum **TabungKu Cloud**.
-
-Dokumentasi komponen lainnya:
-
-- **Mobile Application:** `../mobile/README.md`
-- **Dokumentasi Utama TabungKu Cloud:** `../README.md`
-
-Dokumentasi keseluruhan praktikum tersedia pada direktori induk.
+Berdasarkan pengujian melalui Swagger UI, seluruh skenario yang telah dilaksanakan memberikan hasil sesuai harapan. Backend ini menjadi fondasi untuk pengembangan lapisan komunikasi API pada aplikasi Flutter di tahap praktikum berikutnya.
 
 ---
 
-**TabungKu Cloud — Backend API**  
-Dikembangkan menggunakan Python, FastAPI, SQLAlchemy, dan MySQL sebagai bagian dari Praktikum Pemrograman Mobile Pertemuan 8.
+**Project:** TabungKu Cloud  
+**Mata Kuliah:** Pemrograman Mobile  
+**Praktikum:** Pertemuan 9  
+**Fokus:** REST API CRUD dengan FastAPI, SQLAlchemy, dan Alembic
