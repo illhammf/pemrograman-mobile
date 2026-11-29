@@ -1,37 +1,37 @@
 # Backend — TabungKu Cloud
 
-Backend **TabungKu Cloud** merupakan layanan REST API yang dibangun menggunakan **FastAPI**, **SQLAlchemy 2**, **Pydantic**, **Alembic**, dan **MySQL**. Backend ini dikembangkan sebagai bagian dari Praktikum Pemrograman Mobile Pertemuan 9.
+**TabungKu Cloud** merupakan aplikasi pengelolaan kegiatan dan keuangan yang dikembangkan menggunakan FastAPI sebagai backend REST API, SQLAlchemy sebagai ORM, Pydantic untuk validasi data, Alembic untuk migrasi database, dan MySQL sebagai sistem penyimpanan data.
 
-Pada pertemuan ini, pengembangan difokuskan pada penerapan REST API untuk mengelola data kegiatan, validasi data masuk, pengelolaan skema database menggunakan migrasi, serta implementasi operasi CRUD (Create, Read, Update, Delete).
+Dokumentasi ini menjelaskan implementasi backend pada Praktikum Pemrograman Mobile Pertemuan 9, mulai dari struktur project, konfigurasi database, model, validasi, migrasi, endpoint CRUD, hingga hasil pengujian API menggunakan Swagger UI.
 
 ## 1. Tujuan Pengembangan
 
-Pengembangan backend pada praktikum ini bertujuan untuk:
+Pengembangan backend pada pertemuan ini bertujuan untuk:
 
-- Merancang endpoint REST API berdasarkan resource kegiatan.
-- Menghubungkan aplikasi FastAPI dengan database MySQL menggunakan SQLAlchemy ORM.
+- Mengimplementasikan REST API menggunakan FastAPI.
+- Menghubungkan aplikasi dengan database MySQL menggunakan SQLAlchemy.
 - Mengelola perubahan struktur database menggunakan Alembic.
-- Memvalidasi data dan aturan bisnis menggunakan Pydantic.
-- Mengimplementasikan operasi CRUD secara lengkap.
+- Menerapkan validasi data menggunakan Pydantic.
+- Mengimplementasikan operasi CRUD pada resource kegiatan.
 - Menambahkan filter, pencarian, dan pagination pada endpoint daftar kegiatan.
-- Menguji endpoint melalui Swagger UI.
+- Menguji seluruh endpoint menggunakan Swagger UI.
 
 ## 2. Teknologi yang Digunakan
 
-| Teknologi | Fungsi |
+| Teknologi | Kegunaan |
 |---|---|
 | Python | Bahasa pemrograman backend |
-| FastAPI | Framework untuk membangun REST API |
-| SQLAlchemy 2 | ORM untuk mengelola database |
+| FastAPI | Framework REST API |
+| SQLAlchemy 2 | Object Relational Mapper (ORM) |
 | Pydantic | Validasi dan serialisasi data |
-| Alembic | Pengelolaan migrasi database |
-| MySQL 8.4 | Sistem manajemen basis data |
-| Uvicorn | ASGI server untuk menjalankan FastAPI |
-| Docker | Lingkungan eksekusi aplikasi |
-| Swagger UI | Dokumentasi dan pengujian endpoint API |
-| Adminer | Antarmuka pengelolaan database |
+| Alembic | Database migration |
+| MySQL 8.4 | Database relasional |
+| Uvicorn | ASGI server |
+| Docker | Containerization |
+| Swagger UI | Dokumentasi dan pengujian API |
+| Adminer | Pengelolaan database melalui antarmuka web |
 
-## 3. Struktur Folder Backend
+## 3. Struktur Folder
 
 ```text
 backend/
@@ -46,7 +46,6 @@ backend/
 │   │   ├── __init__.py
 │   │   ├── health.py
 │   │   └── kegiatan.py
-│   │
 │   ├── __init__.py
 │   ├── config.py
 │   ├── database.py
@@ -55,6 +54,16 @@ backend/
 │   └── schemas.py
 │
 ├── screenshots-per9/
+│   ├── Pengujian 1 — POST kegiatan pengeluaran.png
+│   ├── Pengujian 2 — POST pemasukan dengan kategori Makan.png
+│   ├── Pengujian 3 — POST dengan judul berisi spasi.png
+│   ├── Pengujian 4 — POST pengeluaran dengan kategori tidak valid.png
+│   ├── Pengujian 5 — PATCH mengubah status selesai.png
+│   ├── Pengujian 6 — PATCH nominal tidak valid.png
+│   ├── Pengujian 7 — GET daftar kegiatan dengan filter dan pagination.png
+│   ├── Pengujian 8 — DELETE kegiatan.png
+│   └── Pengujian 9 — Verifikasi DELETE berhasil sepenuhnya.png
+│
 ├── .dockerignore
 ├── alembic.ini
 ├── Dockerfile
@@ -64,26 +73,28 @@ backend/
 
 ### Penjelasan Komponen
 
-- **app/main.py** — Entry point aplikasi FastAPI dan tempat pendaftaran router.
-- **app/config.py** — Mengelola konfigurasi aplikasi dan koneksi database.
-- **app/database.py** — Membuat koneksi SQLAlchemy, session database, Base, dan dependency `get_db`.
-- **app/models.py** — Mendefinisikan model ORM untuk tabel kegiatan dan tipe kegiatan.
-- **app/schemas.py** — Mendefinisikan skema Pydantic untuk input, output, dan validasi data.
-- **app/routers/health.py** — Menyediakan endpoint pemeriksaan kesehatan API dan koneksi database.
-- **app/routers/kegiatan.py** — Menangani endpoint CRUD kegiatan.
-- **alembic/** — Menyimpan konfigurasi dan riwayat migrasi database.
-- **requirements.txt** — Daftar dependensi Python.
-- **Dockerfile** — Konfigurasi image backend.
-- **start.sh** — Menjalankan migrasi database sebelum memulai server API.
-- **screenshots-per9/** — Dokumentasi visual proses pengembangan dan pengujian backend.
+| File/Folder | Keterangan |
+|---|---|
+| `app/main.py` | Entry point aplikasi FastAPI |
+| `app/config.py` | Konfigurasi aplikasi |
+| `app/database.py` | Koneksi database dan session SQLAlchemy |
+| `app/models.py` | Definisi model database |
+| `app/schemas.py` | Skema validasi Pydantic |
+| `app/routers/health.py` | Endpoint pemeriksaan kesehatan API |
+| `app/routers/kegiatan.py` | Endpoint CRUD kegiatan |
+| `alembic/` | Konfigurasi dan riwayat migrasi |
+| `screenshots-per9/` | Bukti dokumentasi pengujian API |
+| `requirements.txt` | Dependensi Python |
+| `Dockerfile` | Konfigurasi container backend |
+| `start.sh` | Script startup dan migrasi database |
 
 ## 4. Konfigurasi Database
 
-Backend menggunakan MySQL sebagai penyimpanan data utama.
+Backend menggunakan MySQL sebagai database utama dan SQLAlchemy sebagai ORM.
 
-Konfigurasi koneksi database dikelola melalui file `.env` pada direktori utama project dan dibaca oleh konfigurasi aplikasi.
+Konfigurasi koneksi database dikelola melalui file `.env` pada direktori utama project.
 
-Contoh variabel konfigurasi:
+Contoh konfigurasi:
 
 ```env
 DB_HOST=mysql
@@ -93,131 +104,116 @@ DB_USER=tabungku
 DB_PASSWORD=password
 ```
 
-Sesuaikan nilai konfigurasi dengan isi `.env` project yang digunakan.
+Sesuaikan nilai konfigurasi dengan environment project.
 
-Koneksi database dibuat menggunakan SQLAlchemy dengan `pool_pre_ping=True` untuk membantu memeriksa koneksi sebelum digunakan.
+Pada `app/database.py`, koneksi database dikelola menggunakan SQLAlchemy. Komponen utamanya meliputi:
 
-Selain itu, `SessionLocal` digunakan untuk membuat session database. Dependency `get_db` memastikan setiap request memperoleh session sendiri dan session ditutup setelah request selesai.
+- `engine`: Membuat koneksi ke database.
+- `SessionLocal`: Membuat session untuk interaksi dengan database.
+- `Base`: Dasar deklarasi model ORM.
+- `get_db`: Dependency untuk menyediakan session database pada setiap request.
 
 ## 5. Model Database
 
 Model utama yang digunakan adalah `Kegiatan`.
 
-Tabel `kegiatan` menyimpan informasi aktivitas pengguna, termasuk aktivitas biasa, pemasukan, dan pengeluaran.
+Tabel ini menyimpan informasi kegiatan, baik aktivitas biasa maupun aktivitas yang berkaitan dengan pemasukan dan pengeluaran.
 
 | Kolom | Tipe Data | Keterangan |
 |---|---|---|
 | id | Integer | Primary key |
-| judul | VARCHAR(100) | Nama kegiatan |
+| judul | VARCHAR | Nama kegiatan |
 | tanggal | DATE | Tanggal kegiatan |
 | selesai | BOOLEAN | Status penyelesaian |
 | tipe | ENUM | Jenis kegiatan |
-| nominal | Integer | Nilai transaksi |
-| kategori | VARCHAR(30) | Kategori kegiatan |
-| created_at | DATETIME | Waktu data dibuat |
-| updated_at | DATETIME | Waktu data diperbarui |
+| nominal | Integer | Nominal transaksi |
+| kategori | VARCHAR | Kategori kegiatan |
+| created_at | DATETIME | Waktu pembuatan |
+| updated_at | DATETIME | Waktu pembaruan |
 
 ### Jenis Kegiatan
 
-Aplikasi menggunakan tiga jenis kegiatan:
-
 | Tipe | Keterangan |
 |---|---|
-| `tanpa` | Kegiatan biasa tanpa transaksi |
+| `tanpa` | Kegiatan biasa |
 | `pemasukan` | Kegiatan yang menghasilkan pemasukan |
 | `pengeluaran` | Kegiatan yang menghasilkan pengeluaran |
 
-Model SQLAlchemy menggunakan pendekatan deklaratif dengan `Mapped` dan `mapped_column`.
+Model didefinisikan menggunakan SQLAlchemy ORM dengan pendekatan declarative mapping.
 
-## 6. Migrasi Database dengan Alembic
+## 6. Validasi Data Menggunakan Pydantic
 
-Alembic digunakan untuk mengelola perubahan struktur database secara terkontrol.
+Pydantic digunakan untuk memastikan data yang diterima API sesuai dengan aturan yang ditentukan.
 
-Migrasi pertama menggunakan revisi:
+Skema yang digunakan:
+
+| Skema | Fungsi |
+|---|---|
+| `KegiatanInput` | Validasi data untuk POST dan PUT |
+| `KegiatanPatch` | Validasi perubahan data parsial |
+| `KegiatanOut` | Format respons data kegiatan |
+
+### Aturan Validasi
+
+1. Judul kegiatan tidak boleh kosong atau hanya berisi spasi.
+2. Judul kegiatan memiliki batas maksimal karakter sesuai skema.
+3. Nominal tidak boleh negatif.
+4. Nominal pemasukan dan pengeluaran wajib lebih dari nol.
+5. Kategori pemasukan dinormalisasi menjadi `-`.
+6. Kategori pengeluaran harus berupa salah satu dari:
+   - Makan
+   - Transport
+   - Belajar
+   - Hiburan
+   - Lainnya
+7. Kegiatan bertipe `tanpa` tidak memerlukan nominal transaksi.
+
+Apabila data tidak memenuhi aturan validasi, API memberikan respons HTTP `422 Unprocessable Entity`.
+
+### Validasi PATCH
+
+Endpoint PATCH menggunakan pendekatan partial update. Data lama digabungkan dengan perubahan yang dikirim, kemudian divalidasi kembali menggunakan skema `KegiatanInput`.
+
+Dengan demikian, perubahan sebagian data tetap mengikuti aturan bisnis yang sama dengan proses penambahan dan penggantian data.
+
+## 7. Migrasi Database Menggunakan Alembic
+
+Alembic digunakan untuk mengelola perubahan struktur database.
+
+Migrasi awal project menggunakan file:
 
 ```text
-0001_buat_tabel_kegiatan.py
+alembic/versions/0001_buat_tabel_kegiatan.py
 ```
 
-Revisi tersebut bertugas membuat tabel `kegiatan` beserta kolom dan indeks tanggal.
+Migrasi tersebut digunakan untuk membuat tabel kegiatan beserta struktur kolom dan indeks yang diperlukan.
 
-Beberapa perintah Alembic yang digunakan:
+Beberapa perintah yang digunakan:
 
 ```bash
-# Melihat revisi yang sedang aktif
+# Memeriksa revisi aktif
 docker compose exec api alembic current
 
-# Menjalankan seluruh migrasi yang belum diterapkan
+# Menjalankan migrasi
 docker compose exec api alembic upgrade head
 
 # Memeriksa kesesuaian model dengan database
 docker compose exec api alembic check
 ```
 
-Migrasi juga dijalankan otomatis melalui `start.sh` ketika container API dimulai.
-
-Urutan proses startup:
-
-1. Container API dijalankan.
-2. Script `start.sh` dieksekusi.
-3. Alembic menjalankan `upgrade head`.
-4. Setelah migrasi berhasil, Uvicorn menjalankan FastAPI.
-
-Penggunaan `set -e` pada script memastikan proses startup berhenti apabila migrasi mengalami kegagalan.
-
-## 7. Validasi Data dengan Pydantic
-
-Pydantic digunakan untuk memeriksa data yang diterima dari client sebelum diproses oleh backend.
-
-Skema yang digunakan:
-
-| Skema | Fungsi |
-|---|---|
-| `KegiatanBase` | Struktur dasar data kegiatan |
-| `KegiatanInput` | Validasi data untuk POST dan PUT |
-| `KegiatanPatch` | Data parsial untuk PATCH |
-| `KegiatanOut` | Format data yang dikembalikan API |
-
-### Aturan Validasi
-
-Backend menerapkan beberapa aturan bisnis:
-
-1. Judul kegiatan tidak boleh kosong atau hanya berisi spasi.
-2. Judul kegiatan dibatasi maksimal 100 karakter.
-3. Nominal tidak boleh negatif.
-4. Nominal untuk pemasukan dan pengeluaran harus lebih dari nol.
-5. Kegiatan pemasukan menggunakan kategori `-`.
-6. Kegiatan pengeluaran hanya menerima kategori:
-   - Makan
-   - Transport
-   - Belajar
-   - Hiburan
-   - Lainnya
-7. Kegiatan dengan tipe `tanpa` tidak memerlukan nominal transaksi dan kategori akan dinormalisasi menjadi `-`.
-
-Jika data tidak memenuhi aturan validasi, FastAPI mengembalikan HTTP `422 Unprocessable Entity`.
-
-### Validasi PATCH
-
-Endpoint PATCH menerapkan validasi ulang terhadap gabungan data lama dan perubahan yang dikirim.
-
-Dengan demikian, perubahan parsial tetap mengikuti aturan bisnis yang sama dengan POST dan PUT.
-
-Contohnya, perubahan nominal pengeluaran menjadi nol akan ditolak dengan HTTP `422`.
+Script `start.sh` menjalankan migrasi sebelum server Uvicorn dimulai sehingga struktur database dipersiapkan terlebih dahulu.
 
 ## 8. Dokumentasi Endpoint API
 
-Backend menyediakan endpoint pemeriksaan kesehatan dan pengelolaan kegiatan.
-
 ### Health Check
 
-| Method | Endpoint | Fungsi |
+| Method | Endpoint | Keterangan |
 |---|---|---|
 | GET | `/health` | Memeriksa status API dan koneksi database |
 
 ### Kegiatan
 
-| Method | Endpoint | Fungsi | Status Sukses |
+| Method | Endpoint | Keterangan | HTTP Sukses |
 |---|---|---|---|
 | GET | `/kegiatan` | Mengambil daftar kegiatan | 200 |
 | POST | `/kegiatan` | Menambahkan kegiatan | 201 |
@@ -228,99 +224,173 @@ Backend menyediakan endpoint pemeriksaan kesehatan dan pengelolaan kegiatan.
 
 ### Parameter GET `/kegiatan`
 
-Endpoint daftar kegiatan mendukung beberapa parameter opsional:
+Endpoint daftar kegiatan mendukung parameter:
 
-| Parameter | Tipe | Fungsi |
+| Parameter | Tipe | Keterangan |
 |---|---|---|
-| tanggal | Date | Filter berdasarkan tanggal |
-| tipe | Enum | Filter berdasarkan jenis kegiatan |
+| tanggal | Date | Filter tanggal kegiatan |
+| tipe | Enum | Filter jenis kegiatan |
 | q | String | Pencarian berdasarkan judul |
-| limit | Integer | Membatasi jumlah data yang dikembalikan |
-| offset | Integer | Menentukan posisi awal pengambilan data |
+| limit | Integer | Jumlah maksimal data yang ditampilkan |
+| offset | Integer | Posisi awal pengambilan data |
 
-Nilai default `limit` adalah 50, dengan batas maksimal 200 data.
+Nilai default `limit` adalah 50 dengan batas maksimal 200.
 
-Endpoint juga mengembalikan header `X-Total-Count` yang berisi jumlah data yang sesuai dengan filter sebelum pagination diterapkan.
+Selain itu, endpoint mengembalikan header `X-Total-Count` untuk menunjukkan jumlah data yang sesuai dengan filter sebelum pagination diterapkan.
 
 ## 9. Menjalankan Backend
 
-Seluruh layanan dijalankan melalui Docker Compose dari direktori utama project `tabungku-cloud`.
+Pastikan Docker sudah berjalan, kemudian buka terminal pada direktori utama project `tabungku-cloud`.
+
+Jalankan perintah:
 
 ```bash
-# Membangun dan menjalankan container
+# Build dan menjalankan seluruh layanan
 docker compose up -d --build
 
-# Melihat status container
+# Memeriksa status container
 docker compose ps
 
-# Melihat log API
+# Melihat log backend
 docker compose logs -f api
 ```
 
-Jika container sudah berjalan, backend dapat diakses melalui alamat berikut:
+### Alamat Layanan
 
-| Layanan | Alamat |
+| Layanan | URL |
 |---|---|
 | FastAPI | http://localhost:8000 |
 | Swagger UI | http://localhost:8000/docs |
 | ReDoc | http://localhost:8000/redoc |
 | Adminer | http://localhost:8081 |
 
-Untuk menghentikan seluruh layanan:
+Untuk menghentikan layanan:
 
 ```bash
 docker compose down
 ```
 
-## 10. Pengujian API dengan Swagger UI
+## 10. Pengujian API Menggunakan Swagger UI
 
-Pengujian dilakukan menggunakan Swagger UI yang disediakan oleh FastAPI.
+Pengujian dilakukan melalui Swagger UI yang disediakan oleh FastAPI.
 
-Alamat:
+Alamat akses:
 
 ```text
 http://localhost:8000/docs
 ```
 
-Pengujian mencakup operasi CRUD, validasi input, filter tanggal, dan pagination.
+Pengujian difokuskan pada proses CRUD, validasi input, filter tanggal, serta pagination.
 
-### Hasil Pengujian
+### Pengujian 1 — POST Kegiatan Pengeluaran
 
-| No. | Skenario Pengujian | Hasil yang Diperoleh | Status |
-|---:|---|---|---|
-| 1 | POST kegiatan pengeluaran | HTTP 201 Created | PASS |
-| 2 | POST pemasukan dengan kategori Makan | HTTP 201, kategori dinormalisasi menjadi `-` | PASS |
-| 3 | POST dengan judul berisi spasi | HTTP 422, judul wajib diisi | PASS |
-| 4 | POST pengeluaran dengan kategori tidak valid | HTTP 422, kategori ditolak | PASS |
-| 5 | PATCH mengubah status selesai | HTTP 200, status berhasil diperbarui | PASS |
-| 6 | PATCH nominal tidak valid | HTTP 422, perubahan ditolak | PASS |
-| 7 | GET daftar kegiatan dengan filter dan pagination | HTTP 200, pagination dan `X-Total-Count` sesuai | PASS |
-| 8 | DELETE kegiatan | HTTP 204, data berhasil dihapus | PASS |
-| 9 | Verifikasi DELETE | HTTP 404, data tidak ditemukan | PASS |
+Menguji penambahan kegiatan dengan tipe pengeluaran.
 
-**Kesimpulan pengujian:** Seluruh sembilan pemeriksaan yang didokumentasikan berhasil sesuai hasil pengujian pada Swagger UI.
+**Hasil:** HTTP `201 Created`. Data kegiatan berhasil disimpan ke database.
 
-## 11. Dokumentasi Screenshot
+![Pengujian 1 — POST kegiatan pengeluaran](screenshots-per9/Pengujian%201%20%E2%80%94%20POST%20kegiatan%20pengeluaran.png)
 
-Bukti implementasi dan pengujian backend disimpan pada direktori:
+### Pengujian 2 — POST Pemasukan dengan Kategori Makan
+
+Menguji penambahan kegiatan pemasukan dengan kategori yang dikirim berupa `Makan`.
+
+**Hasil:** HTTP `201 Created`. Kategori berhasil dinormalisasi menjadi `-`.
+
+![Pengujian 2 — POST pemasukan dengan kategori Makan](screenshots-per9/Pengujian%202%20%E2%80%94%20POST%20pemasukan%20dengan%20kategori%20Makan.png)
+
+### Pengujian 3 — POST dengan Judul Berisi Spasi
+
+Menguji validasi judul yang hanya berisi karakter spasi.
+
+**Hasil:** HTTP `422 Unprocessable Entity`. API menolak data dengan pesan `judul wajib diisi`.
+
+![Pengujian 3 — POST dengan judul berisi spasi](screenshots-per9/Pengujian%203%20%E2%80%94%20POST%20dengan%20judul%20berisi%20spasi.png)
+
+### Pengujian 4 — POST Pengeluaran dengan Kategori Tidak Valid
+
+Menguji pengiriman kegiatan pengeluaran menggunakan kategori `Jajan`, yang tidak termasuk kategori yang diperbolehkan.
+
+**Hasil:** HTTP `422 Unprocessable Entity`. API menolak kategori tersebut.
+
+![Pengujian 4 — POST pengeluaran dengan kategori tidak valid](screenshots-per9/Pengujian%204%20%E2%80%94%20POST%20pengeluaran%20dengan%20kategori%20tidak%20valid.png)
+
+### Pengujian 5 — PATCH Mengubah Status Selesai
+
+Menguji pembaruan sebagian data kegiatan dengan mengubah nilai `selesai` menjadi `true`.
+
+**Hasil:** HTTP `200 OK`. Status kegiatan berhasil diperbarui tanpa mengubah atribut lainnya.
+
+![Pengujian 5 — PATCH mengubah status selesai](screenshots-per9/Pengujian%205%20%E2%80%94%20PATCH%20mengubah%20status%20selesai.png)
+
+### Pengujian 6 — PATCH Nominal Tidak Valid
+
+Menguji validasi ketika nominal kegiatan pengeluaran diubah menjadi `0`.
+
+**Hasil:** HTTP `422 Unprocessable Entity`. Perubahan ditolak karena nominal pemasukan dan pengeluaran wajib lebih dari nol.
+
+![Pengujian 6 — PATCH nominal tidak valid](screenshots-per9/Pengujian%206%20%E2%80%94%20PATCH%20nominal%20tidak%20valid.png)
+
+### Pengujian 7 — GET Daftar Kegiatan dengan Filter dan Pagination
+
+Menguji pengambilan daftar kegiatan menggunakan filter tanggal dan pagination.
+
+Parameter yang digunakan:
 
 ```text
-backend/screenshots-per9/
+tanggal = 2026-10-06
+limit   = 1
+offset  = 0
 ```
 
-Screenshot digunakan untuk mendokumentasikan proses pengembangan, konfigurasi, serta hasil pengujian endpoint API.
+**Hasil:** HTTP `200 OK`. API mengembalikan satu data sesuai batas pagination dan header `X-Total-Count` menunjukkan total dua data yang cocok sebelum pagination.
+
+![Pengujian 7 — GET daftar kegiatan dengan filter dan pagination](screenshots-per9/Pengujian%207%20%E2%80%94%20GET%20daftar%20kegiatan%20dengan%20filter%20dan%20pagination.png)
+
+### Pengujian 8 — DELETE Kegiatan
+
+Menguji penghapusan kegiatan menggunakan endpoint DELETE dengan ID `2`.
+
+**Hasil:** HTTP `204 No Content`. Data berhasil dihapus.
+
+![Pengujian 8 — DELETE kegiatan](screenshots-per9/Pengujian%208%20%E2%80%94%20DELETE%20kegiatan.png)
+
+### Pengujian 9 — Verifikasi DELETE Berhasil Sepenuhnya
+
+Menguji kembali data dengan ID `2` setelah proses penghapusan menggunakan endpoint GET detail.
+
+**Hasil:** HTTP `404 Not Found` dengan pesan `Kegiatan tidak ditemukan`.
+
+Hal ini menunjukkan bahwa data sudah tidak dapat ditemukan melalui endpoint API setelah dihapus.
+
+![Pengujian 9 — Verifikasi DELETE berhasil sepenuhnya](screenshots-per9/Pengujian%209%20%E2%80%94%20Verifikasi%20DELETE%20berhasil%20sepenuhnya.png)
+
+## 11. Rekapitulasi Hasil Pengujian
+
+| No. | Skenario | HTTP Status | Hasil |
+|---:|---|---|---|
+| 1 | POST kegiatan pengeluaran | 201 | Berhasil |
+| 2 | POST pemasukan dengan kategori Makan | 201 | Berhasil |
+| 3 | POST judul berisi spasi | 422 | Validasi berhasil |
+| 4 | POST kategori tidak valid | 422 | Validasi berhasil |
+| 5 | PATCH status selesai | 200 | Berhasil |
+| 6 | PATCH nominal tidak valid | 422 | Validasi berhasil |
+| 7 | GET filter tanggal dan pagination | 200 | Berhasil |
+| 8 | DELETE kegiatan | 204 | Berhasil |
+| 9 | GET detail setelah DELETE | 404 | Verifikasi berhasil |
+
+**Total: 9 pemeriksaan berhasil sesuai hasil pengujian.**
 
 ## 12. Kesimpulan
 
-Pada Praktikum Pemrograman Mobile Pertemuan 9, backend TabungKu Cloud berhasil dikembangkan menggunakan FastAPI, SQLAlchemy, Pydantic, Alembic, dan MySQL.
+Pada Praktikum Pemrograman Mobile Pertemuan 9, backend TabungKu Cloud telah dikembangkan dengan menerapkan FastAPI, SQLAlchemy, Pydantic, Alembic, dan MySQL.
 
-Implementasi telah mencakup pengelolaan session database, pemetaan model ORM, migrasi database, validasi aturan bisnis, serta endpoint CRUD lengkap dengan filter dan pagination.
+Implementasi mencakup pengelolaan koneksi database, model ORM, migrasi database, validasi data, serta operasi CRUD dengan dukungan filter dan pagination.
 
-Berdasarkan pengujian melalui Swagger UI, seluruh skenario yang telah dilaksanakan memberikan hasil sesuai harapan. Backend ini menjadi fondasi untuk pengembangan lapisan komunikasi API pada aplikasi Flutter di tahap praktikum berikutnya.
+Berdasarkan pengujian melalui Swagger UI, seluruh sembilan pemeriksaan yang dilakukan memberikan hasil sesuai harapan. Implementasi ini menjadi dasar pengembangan komunikasi antara aplikasi Flutter dan layanan backend TabungKu Cloud.
 
 ---
 
 **Project:** TabungKu Cloud  
 **Mata Kuliah:** Pemrograman Mobile  
 **Praktikum:** Pertemuan 9  
-**Fokus:** REST API CRUD dengan FastAPI, SQLAlchemy, dan Alembic
+**Fokus:** Pengembangan REST API menggunakan FastAPI, SQLAlchemy, dan Alembic
