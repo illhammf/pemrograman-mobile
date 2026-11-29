@@ -1,227 +1,120 @@
 # TabungKu Cloud
 
-**Aplikasi Tabungan Berbasis Flutter dengan Integrasi FastAPI dan MySQL**
+**TabungKu Cloud** merupakan pengembangan aplikasi pengelolaan kegiatan dan keuangan pribadi berbasis Flutter dengan dukungan backend REST API. Project ini dikembangkan secara bertahap dalam rangka Praktikum Pemrograman Mobile, dengan memanfaatkan Flutter, FastAPI, MySQL, SQLAlchemy, Pydantic, dan Alembic.
 
-TabungKu Cloud merupakan proyek praktikum Pemrograman Mobile Pertemuan 8 yang mengintegrasikan aplikasi mobile Flutter dengan backend FastAPI dan database MySQL 8.4 menggunakan Docker Compose.
-
-Proyek ini dikembangkan untuk mempelajari komunikasi antara aplikasi mobile dan REST API, pengelolaan database, pemeriksaan kesehatan layanan (*health check*), serta penerapan lingkungan pengembangan berbasis container.
-
-Aplikasi dapat memeriksa status koneksi API dan database secara terpisah. Dengan demikian, pengguna dapat mengetahui kondisi layanan ketika seluruh sistem berjalan normal maupun ketika database mengalami gangguan.
+Pada Pertemuan 9, pengembangan difokuskan pada pembangunan REST API untuk pengelolaan data kegiatan, penerapan ORM, migrasi database, validasi aturan bisnis, serta implementasi operasi CRUD.
 
 ---
 
-## 📌 Daftar Isi
+## 1. Project Overview
 
-- [1. Tentang Proyek](#-1-tentang-proyek)
-- [2. Tujuan Pengembangan](#-2-tujuan-pengembangan)
-- [3. Fitur Utama](#-3-fitur-utama)
-- [4. Teknologi yang Digunakan](#-4-teknologi-yang-digunakan)
-- [5. Arsitektur Sistem](#-5-arsitektur-sistem)
-- [6. Struktur Proyek](#-6-struktur-proyek)
-- [7. Komponen Proyek](#-7-komponen-proyek)
-- [8. Persyaratan Sistem](#-8-persyaratan-sistem)
-- [9. Konfigurasi Environment](#-9-konfigurasi-environment)
-- [10. Menjalankan Proyek](#-10-menjalankan-proyek)
-- [11. Mengakses Layanan](#-11-mengakses-layanan)
-- [12. Pengujian Sistem](#-12-pengujian-sistem)
-- [13. Perintah Docker Compose](#-13-perintah-docker-compose)
-- [14. Dokumentasi Screenshot](#-14-dokumentasi-screenshot)
-- [15. Troubleshooting](#-15-troubleshooting)
-- [16. Dokumentasi Komponen](#-16-dokumentasi-komponen)
-- [17. Informasi Pengembang](#-17-informasi-pengembang)
+TabungKu Cloud merupakan aplikasi yang dirancang untuk membantu pengguna mengelola aktivitas sehari-hari serta mencatat pemasukan dan pengeluaran.
 
----
+Project ini dikembangkan dengan pendekatan pemisahan antara aplikasi mobile dan backend sehingga komunikasi data dapat dilakukan melalui layanan API.
 
-## 📖 1. Tentang Proyek
+### Fitur Utama
 
-TabungKu Cloud merupakan pengembangan aplikasi mobile yang terhubung dengan layanan backend dan database melalui jaringan lokal.
+- Pengelolaan kegiatan sehari-hari.
+- Pencatatan pemasukan.
+- Pencatatan pengeluaran.
+- Pengelompokan transaksi berdasarkan kategori.
+- Pengelolaan status penyelesaian kegiatan.
+- REST API untuk operasi CRUD kegiatan.
+- Validasi data dan aturan bisnis.
+- Filter, pencarian, dan pagination data kegiatan.
+- Pengelolaan database menggunakan MySQL dan Alembic.
 
-Sistem terdiri dari tiga komponen utama:
+## 2. Tujuan Pengembangan
 
-1. **Mobile Application:** Aplikasi Flutter yang digunakan sebagai antarmuka pengguna.
-2. **Backend API:** Layanan FastAPI yang menerima permintaan dari aplikasi mobile dan mengelola komunikasi dengan database.
-3. **Database:** MySQL 8.4 yang digunakan sebagai sistem manajemen database pada lingkungan backend.
+Pengembangan TabungKu Cloud pada Praktikum Pemrograman Mobile bertujuan untuk:
 
-Selain ketiga komponen tersebut, proyek menggunakan Adminer sebagai antarmuka berbasis web untuk membantu pengelolaan database.
+1. Mengembangkan aplikasi mobile menggunakan Flutter.
+2. Memahami komunikasi antara aplikasi mobile dan backend.
+3. Membangun REST API menggunakan FastAPI.
+4. Menghubungkan backend dengan MySQL menggunakan SQLAlchemy ORM.
+5. Mengelola perubahan struktur database menggunakan Alembic.
+6. Menerapkan validasi data menggunakan Pydantic.
+7. Mengimplementasikan endpoint CRUD dengan standar HTTP.
+8. Mempersiapkan lapisan layanan API pada Flutter.
 
-Seluruh layanan backend dijalankan menggunakan Docker Compose agar konfigurasi dan proses pengoperasian setiap layanan dapat dikelola dari satu tempat.
-
-### Gambaran Penggunaan
-
-Ketika pengguna membuka halaman Status Server pada aplikasi mobile, Flutter mengirimkan permintaan ke endpoint `/health`.
-
-Backend kemudian mencoba menghubungkan diri ke MySQL dan menjalankan query pemeriksaan. Hasil pemeriksaan dikirim kembali kepada aplikasi dalam format JSON.
-
-Aplikasi selanjutnya menampilkan status API dan database secara terpisah.
-
-## 🎯 2. Tujuan Pengembangan
-
-Pengembangan proyek ini bertujuan untuk:
-
-- Memahami integrasi aplikasi Flutter dengan REST API.
-- Mempelajari pembuatan backend menggunakan FastAPI.
-- Mengimplementasikan komunikasi backend dengan database MySQL.
-- Memahami penggunaan HTTP request dan response.
-- Menerapkan pemeriksaan kesehatan server dan database.
-- Memahami penggunaan HTTP status code seperti 200 dan 503.
-- Menggunakan Docker Compose untuk menjalankan beberapa layanan.
-- Menerapkan konfigurasi aplikasi melalui environment variable.
-- Melakukan pengujian aplikasi dan integrasi antar-komponen.
-
-## ✨ 3. Fitur Utama
-
-### 3.1. Integrasi Mobile dengan Backend
-
-Aplikasi Flutter berkomunikasi dengan backend FastAPI melalui HTTP REST API.
-
-### 3.2. Health Check API
-
-Backend menyediakan endpoint `/health` untuk memeriksa kondisi layanan.
-
-Informasi yang diberikan meliputi:
-
-- Status API.
-- Waktu server.
-- Status koneksi database.
-- Versi MySQL jika pemeriksaan berhasil.
-
-### 3.3. Monitoring Database
-
-Aplikasi dapat menampilkan status database secara terpisah dari status API.
-
-Ketika MySQL dihentikan, aplikasi tetap dapat mendeteksi bahwa API masih berjalan, tetapi database tidak dapat diakses.
-
-### 3.4. Konfigurasi URL API
-
-Pengguna dapat mengubah alamat backend melalui halaman pengaturan aplikasi Flutter.
-
-Alamat yang digunakan dapat disimpan secara lokal menggunakan SharedPreferences.
-
-### 3.5. Pengelolaan Database
-
-Adminer disediakan untuk membantu melihat dan mengelola database MySQL melalui antarmuka web.
-
-### 3.6. Containerization
-
-Backend, MySQL, dan Adminer dijalankan sebagai layanan Docker Compose sehingga proses pengelolaannya lebih terstruktur.
-
-## 🛠️ 4. Teknologi yang Digunakan
+## 3. Teknologi yang Digunakan
 
 | Teknologi | Fungsi |
 |---|---|
-| Flutter | Framework aplikasi mobile |
-| Dart | Bahasa pemrograman mobile |
-| Python 3.12 | Bahasa pemrograman backend |
+| Flutter | Pengembangan aplikasi mobile |
+| Dart | Bahasa pemrograman Flutter |
+| Python | Bahasa pemrograman backend |
 | FastAPI | Framework REST API |
-| Uvicorn | ASGI server untuk FastAPI |
-| SQLAlchemy | Pengelolaan koneksi dan query database |
-| PyMySQL | Driver komunikasi Python dengan MySQL |
-| Pydantic Settings | Pengelolaan konfigurasi environment |
-| MySQL 8.4 | Sistem manajemen database |
-| Adminer 5 | Antarmuka pengelolaan database |
-| Docker | Containerization |
-| Docker Compose | Pengelolaan beberapa layanan |
-| SharedPreferences | Penyimpanan pengaturan lokal Flutter |
-| SQLite | Penyimpanan data lokal aplikasi |
+| SQLAlchemy 2 | ORM database |
+| Pydantic | Validasi dan serialisasi data |
+| Alembic | Migrasi database |
+| MySQL 8.4 | Database backend |
+| Docker Compose | Menjalankan layanan dalam container |
+| Uvicorn | Menjalankan aplikasi FastAPI |
+| Swagger UI | Dokumentasi dan pengujian API |
+| Adminer | Antarmuka pengelolaan database |
 
-## 🏗️ 5. Arsitektur Sistem
+## 4. Arsitektur Sistem
 
-Arsitektur TabungKu Cloud menggunakan pendekatan client-server.
+TabungKu Cloud dikembangkan dengan pemisahan komponen aplikasi mobile dan backend.
 
 ```text
-┌───────────────────────────────────────────────┐
-│               MOBILE APPLICATION              │
-│                                               │
-│                   Flutter                     │
-│                     Dart                      │
-│                                               │
-│  ┌─────────────────────────────────────────┐  │
-│  │             User Interface              │  │
-│  │                                         │  │
-│  │  Pengaturan       Status Server         │  │
-│  └────────────────────┬────────────────────┘  │
-│                       │                       │
-│                 HTTP Request                  │
-└───────────────────────┼───────────────────────┘
-                        │
-                        │ GET /health
-                        ▼
-┌───────────────────────────────────────────────┐
-│                  BACKEND API                  │
-│                                               │
-│                    FastAPI                    │
-│                    Python                     │
-│                                               │
-│  ┌─────────────────────────────────────────┐  │
-│  │              Health Check                │  │
-│  └────────────────────┬────────────────────┘  │
-│                       │                       │
-│                  SQLAlchemy                   │
-└───────────────────────┼───────────────────────┘
-                        │
-                        │ SQL Query
-                        ▼
-┌───────────────────────────────────────────────┐
-│                   DATABASE                    │
-│                                               │
-│                    MySQL 8.4                  │
-│                                               │
-│               Database TabungKu               │
-└───────────────────────────────────────────────┘
-
-          ADMINER
-             │
-             └──── Antarmuka pengelolaan MySQL
+                TABUNGKU CLOUD
+                       |
+          +------------+------------+
+          |                         |
+     MOBILE APP                 BACKEND API
+       Flutter                    FastAPI
+          |                         |
+       Dart Model              Pydantic Schema
+          |                         |
+     SQLite / API Layer        SQLAlchemy ORM
+          |                         |
+          |                       MySQL
+          |                         |
+          +------ REST API ---------+
+                  HTTP / JSON
 ```
 
-### Penjelasan Arsitektur
+**Keterangan:**
 
-1. Pengguna menjalankan aplikasi Flutter.
-2. Flutter mengirim permintaan HTTP ke FastAPI.
-3. FastAPI menerima permintaan melalui endpoint `/health`.
-4. Backend menggunakan SQLAlchemy untuk membuka koneksi database.
-5. MySQL menjalankan query pemeriksaan.
-6. Backend mengembalikan hasil pemeriksaan dalam bentuk JSON.
-7. Flutter membaca respons dan menampilkan status layanan.
+- **Flutter:** Menangani aplikasi mobile dan antarmuka pengguna.
+- **Dart Model:** Mengelola representasi data pada aplikasi.
+- **API Layer:** Menyiapkan komunikasi aplikasi dengan backend.
+- **FastAPI:** Menyediakan endpoint REST API.
+- **Pydantic:** Memvalidasi data masuk dan membentuk respons.
+- **SQLAlchemy:** Menghubungkan objek Python dengan tabel database.
+- **MySQL:** Menyimpan data kegiatan.
+- **Alembic:** Mengelola perubahan struktur database.
 
-Adminer berjalan sebagai layanan terpisah untuk membantu pengelolaan database.
+**Catatan implementasi Pertemuan 9:** Modul menetapkan bahwa UI Flutter belum diubah dan masih menggunakan SQLite. Pada tahap ini, backend REST API dan lapisan layanan API Flutter dikembangkan sebagai persiapan integrasi berikutnya.
 
-**Catatan:** Aplikasi Flutter tidak mengakses MySQL secara langsung. Semua komunikasi database dilakukan melalui backend.
-
-## 📁 6. Struktur Proyek
-
-Berikut struktur direktori utama proyek:
+## 5. Struktur Folder Project
 
 ```text
 tabungku-cloud/
 │
 ├── backend/
+│   ├── alembic/
+│   │   └── versions/
 │   ├── app/
-│   │   ├── __init__.py
+│   │   ├── routers/
 │   │   ├── config.py
 │   │   ├── database.py
-│   │   └── main.py
-│   │
-│   ├── .dockerignore
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   └── schemas.py
+│   ├── screenshots-per9/
+│   ├── alembic.ini
 │   ├── Dockerfile
 │   ├── requirements.txt
-│   └── README.md
+│   └── start.sh
 │
 ├── docs/
 │   └── screenshots/
-│       ├── 01-docker-containers.png
-│       ├── 02-swagger-api.png
-│       ├── 03-adminer-database.png
-│       ├── 04-mobile-database-connected.png
-│       └── 05-mobile-database-disconnected.png
 │
 ├── mobile/
-│   ├── android/
-│   ├── ios/
-│   ├── lib/
-│   ├── test/
-│   ├── pubspec.yaml
-│   └── README.md
+│   └── ...
 │
 ├── .env
 ├── .env.example
@@ -234,99 +127,103 @@ tabungku-cloud/
 
 | Direktori/File | Keterangan |
 |---|---|
-| `backend/` | Source code backend FastAPI |
+| `backend/` | Source code REST API menggunakan FastAPI |
 | `backend/app/` | Modul utama aplikasi backend |
-| `backend/Dockerfile` | Instruksi pembangunan image backend |
-| `backend/requirements.txt` | Dependensi Python |
+| `backend/app/routers/` | Kumpulan endpoint API |
+| `backend/alembic/` | Konfigurasi dan file migrasi database |
+| `backend/screenshots-per9/` | Bukti pengujian endpoint backend |
+| `docs/` | Dokumentasi project |
 | `mobile/` | Source code aplikasi Flutter |
-| `mobile/lib/` | Kode utama aplikasi mobile |
-| `mobile/test/` | Unit test aplikasi |
-| `docs/` | Dokumentasi proyek |
-| `docs/screenshots/` | Bukti visual pengujian |
 | `.env` | Konfigurasi environment lokal |
 | `.env.example` | Contoh konfigurasi environment |
-| `.gitignore` | Daftar file yang diabaikan Git |
-| `docker-compose.yml` | Konfigurasi layanan Docker Compose |
-| `README.md` | Dokumentasi utama proyek |
+| `docker-compose.yml` | Konfigurasi layanan Docker |
+| `README.md` | Dokumentasi utama project |
 
-## 🧩 7. Komponen Proyek
+## 6. Backend REST API
 
-### 7.1. Mobile Application
+Backend dibangun menggunakan FastAPI dengan pendekatan REST API.
 
-Direktori `mobile/` berisi aplikasi Flutter yang digunakan sebagai antarmuka pengguna.
+Pada Pertemuan 9, resource utama yang dikelola adalah `kegiatan`.
 
-Tanggung jawab utamanya:
+### Endpoint API
 
-- Menampilkan informasi status server.
-- Mengirim permintaan ke backend.
-- Membaca respons API.
-- Menampilkan status database.
-- Mengelola pengaturan aplikasi.
-- Menyimpan konfigurasi lokal.
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/health` | Memeriksa status API dan database |
+| GET | `/kegiatan` | Mengambil daftar kegiatan |
+| POST | `/kegiatan` | Menambahkan kegiatan |
+| GET | `/kegiatan/{id}` | Mengambil detail kegiatan |
+| PUT | `/kegiatan/{id}` | Mengganti seluruh data kegiatan |
+| PATCH | `/kegiatan/{id}` | Mengubah sebagian data kegiatan |
+| DELETE | `/kegiatan/{id}` | Menghapus kegiatan |
 
-Dokumentasi teknis dan cara menjalankan aplikasi tersedia pada:
+### Fitur Endpoint Daftar Kegiatan
 
-[`mobile/README.md`](mobile/README.md)
+Endpoint GET `/kegiatan` mendukung:
 
-### 7.2. Backend API
+- Filter berdasarkan tanggal.
+- Filter berdasarkan tipe kegiatan.
+- Pencarian berdasarkan judul.
+- Pagination menggunakan `limit` dan `offset`.
+- Informasi jumlah data melalui header `X-Total-Count`.
 
-Direktori `backend/` berisi aplikasi FastAPI yang berfungsi sebagai penghubung antara Flutter dan MySQL.
+### Aturan Bisnis
 
-Tanggung jawab utamanya:
+Backend menerapkan aturan validasi berikut:
 
-- Menyediakan endpoint REST API.
-- Memeriksa kondisi server.
-- Membuka koneksi database menggunakan SQLAlchemy.
-- Menjalankan query pemeriksaan MySQL.
-- Mengembalikan respons JSON.
-- Menangani kesalahan koneksi database.
+- Judul kegiatan tidak boleh kosong.
+- Nominal pemasukan dan pengeluaran harus lebih dari nol.
+- Kategori pengeluaran dibatasi pada kategori yang telah ditentukan.
+- Kategori pemasukan dinormalisasi menjadi `-`.
+- Kegiatan biasa (`tanpa`) tidak memerlukan nominal transaksi.
 
-Endpoint utama yang digunakan adalah:
+Untuk dokumentasi implementasi backend secara lebih rinci, lihat:
 
-```http
-GET /health
+[Dokumentasi Backend](backend/README.md)
+
+## 7. Database dan Migrasi
+
+Project menggunakan MySQL 8.4 sebagai database backend.
+
+SQLAlchemy digunakan untuk pemetaan tabel ke kelas Python, sedangkan Alembic digunakan untuk mengelola perubahan struktur database.
+
+Tabel utama yang digunakan adalah `kegiatan`, dengan kolom:
+
+- `id`
+- `judul`
+- `tanggal`
+- `selesai`
+- `tipe`
+- `nominal`
+- `kategori`
+- `created_at`
+- `updated_at`
+
+Migrasi awal dikelola melalui file:
+
+```text
+backend/alembic/versions/0001_buat_tabel_kegiatan.py
 ```
 
-Dokumentasi teknis backend tersedia pada:
+Setiap perubahan struktur database dikelola melalui revisi Alembic agar perubahan dapat diterapkan secara konsisten.
 
-[`backend/README.md`](backend/README.md)
+## 8. Persiapan Lingkungan
 
-### 7.3. Database MySQL
+Sebelum menjalankan project, pastikan perangkat telah memiliki:
 
-MySQL 8.4 digunakan sebagai database pada lingkungan backend.
+- Flutter SDK.
+- Dart SDK.
+- Python (untuk pengembangan backend lokal jika diperlukan).
+- Docker dan Docker Compose.
+- Git.
+- Visual Studio Code atau editor lainnya.
 
-Layanan ini berjalan dalam container Docker dan dapat diakses oleh backend melalui jaringan internal Docker Compose.
+Periksa instalasi Flutter:
 
-Port yang dipublikasikan ke komputer host adalah `3307`, sedangkan port internal MySQL adalah `3306`.
-
-### 7.4. Adminer
-
-Adminer merupakan antarmuka berbasis web yang digunakan untuk membantu pengelolaan database.
-
-Adminer dapat digunakan untuk:
-
-- Melakukan login ke server database.
-- Melihat database.
-- Melihat tabel.
-- Memeriksa struktur database.
-- Menjalankan query SQL.
-
-Layanan ini tersedia melalui port `8081`.
-
-## ⚙️ 8. Persyaratan Sistem
-
-Sebelum menjalankan proyek, pastikan perangkat telah memiliki:
-
-| Kebutuhan | Keterangan |
-|---|---|
-| Flutter SDK | Untuk menjalankan aplikasi mobile |
-| Dart SDK | Bahasa pemrograman Flutter |
-| Python 3.12 | Runtime backend |
-| Docker | Menjalankan container |
-| Docker Compose | Mengelola layanan backend |
-| Android SDK | Menjalankan aplikasi Android |
-| VS Code atau Android Studio | Lingkungan pengembangan |
-| Perangkat Android | HP fisik atau Android Emulator |
+```bash
+flutter --version
+flutter doctor
+```
 
 Periksa Docker:
 
@@ -335,484 +232,141 @@ docker --version
 docker compose version
 ```
 
-Periksa Flutter:
+## 9. Konfigurasi Environment
 
-```bash
-flutter --version
-flutter doctor
-```
-
-## 🔐 9. Konfigurasi Environment
-
-Proyek menyediakan `.env.example` sebagai contoh konfigurasi environment.
-
-### 9.1. Membuat File `.env`
-
-Dari direktori utama proyek:
+Buat file `.env` berdasarkan template yang tersedia:
 
 ```bash
 cp .env.example .env
 ```
 
-Buka file konfigurasi:
+Sesuaikan nilai konfigurasi database dengan kebutuhan lingkungan lokal.
 
-```bash
-code .env
+Contoh konfigurasi:
+
+```env
+DB_HOST=mysql
+DB_PORT=3306
+DB_NAME=tabungku
+DB_USER=tabungku
+DB_PASSWORD=password
 ```
 
-Sesuaikan nilai environment variable berdasarkan konfigurasi yang tersedia pada `.env.example` dan `docker-compose.yml`.
+Pastikan nama variabel sesuai dengan konfigurasi backend yang digunakan.
 
-Pastikan konfigurasi database, username, password, dan nama database sesuai antara layanan MySQL dan backend.
+**Keamanan:** File `.env` tidak boleh berisi kredensial asli ketika project dipublikasikan ke repository publik. Gunakan `.env.example` sebagai template.
 
-### 9.2. Fungsi File Environment
+## 10. Menjalankan Project
 
-| File | Fungsi |
-|---|---|
-| `.env.example` | Template konfigurasi untuk pengguna proyek |
-| `.env` | Konfigurasi aktual pada lingkungan lokal |
+### Menjalankan Backend dengan Docker Compose
 
-**Penting:**
-
-- Jangan mengunggah `.env` yang berisi password atau kredensial asli ke repository publik.
-- Gunakan `.env.example` untuk membagikan struktur konfigurasi tanpa membagikan nilai rahasia.
-- Jangan mengganti konfigurasi database secara sembarangan karena backend dan MySQL harus menggunakan nilai yang saling sesuai.
-
-## ▶️ 10. Menjalankan Proyek
-
-Seluruh layanan backend dijalankan melalui Docker Compose, sedangkan aplikasi mobile dijalankan menggunakan Flutter.
-
-### 10.1. Clone Repository
-
-Jika proyek diperoleh melalui Git:
+Buka terminal pada direktori utama `tabungku-cloud`, kemudian jalankan:
 
 ```bash
-git clone URL_REPOSITORY
-```
-
-Masuk ke direktori proyek:
-
-```bash
-cd tabungku-cloud
-```
-
-### 10.2. Siapkan Environment
-
-Buat file `.env`:
-
-```bash
-cp .env.example .env
-```
-
-Sesuaikan konfigurasi sesuai kebutuhan lingkungan lokal.
-
-### 10.3. Build dan Jalankan Backend
-
-Jalankan:
-
-```bash
+# Build dan menjalankan container
 docker compose up -d --build
+
+# Memeriksa status container
+docker compose ps
+
+# Melihat log API
+docker compose logs -f api
 ```
 
-Perintah tersebut membangun image yang diperlukan dan menjalankan seluruh layanan dalam mode background.
+Docker Compose menjalankan layanan backend, MySQL, dan Adminer sesuai konfigurasi project.
 
-### 10.4. Periksa Status Container
+### Mengakses Layanan
 
-Jalankan:
+| Layanan | URL |
+|---|---|
+| FastAPI | http://localhost:8000 |
+| Swagger UI | http://localhost:8000/docs |
+| ReDoc | http://localhost:8000/redoc |
+| Adminer | http://localhost:8081 |
+
+### Menghentikan Layanan
 
 ```bash
-docker compose ps
+docker compose down
 ```
 
-Pastikan layanan berikut sudah berjalan:
+Perintah tersebut menghentikan container tanpa menghapus volume database.
 
-| Service | Port Host | Port Container |
-|---|---:|---:|
-| API | 8000 | 8000 |
-| MySQL | 3307 | 3306 |
-| Adminer | 8081 | 8080 |
+Untuk menghapus volume database, gunakan perintah berikut dengan hati-hati:
 
-Tunggu sampai MySQL menunjukkan kondisi `healthy`.
+```bash
+docker compose down -v
+```
 
-### 10.5. Periksa Backend
+Perintah tersebut dapat menghapus data database yang tersimpan di volume Docker.
 
-Buka:
+## 11. Pengujian Backend
+
+Pengujian endpoint dilakukan menggunakan Swagger UI.
+
+Alamat:
 
 ```text
 http://localhost:8000/docs
 ```
 
-Pastikan dokumentasi Swagger UI muncul.
+Skenario pengujian mencakup:
 
-Coba endpoint:
+| No. | Pengujian | Hasil |
+|---:|---|---|
+| 1 | POST kegiatan pengeluaran | HTTP 201 |
+| 2 | POST pemasukan dengan kategori Makan | HTTP 201 |
+| 3 | POST judul berisi spasi | HTTP 422 |
+| 4 | POST kategori pengeluaran tidak valid | HTTP 422 |
+| 5 | PATCH status selesai | HTTP 200 |
+| 6 | PATCH nominal tidak valid | HTTP 422 |
+| 7 | GET dengan filter tanggal dan pagination | HTTP 200 |
+| 8 | DELETE kegiatan | HTTP 204 |
+| 9 | GET detail setelah DELETE | HTTP 404 |
 
-```bash
-curl -i http://localhost:8000/health
-```
+Seluruh sembilan pemeriksaan tersebut telah dilakukan dan memberikan hasil sesuai harapan.
 
-Jika backend dan database berjalan normal, endpoint akan mengembalikan HTTP 200.
-
-### 10.6. Jalankan Mobile
-
-Masuk ke direktori mobile:
-
-```bash
-cd mobile
-```
-
-Unduh dependensi:
-
-```bash
-flutter pub get
-```
-
-Periksa perangkat:
-
-```bash
-flutter devices
-```
-
-Untuk Android fisik melalui USB Debugging, jalankan:
-
-```bash
-adb reverse tcp:8000 tcp:8000
-```
-
-Pastikan URL API pada aplikasi menggunakan:
+Bukti pengujian tersedia di:
 
 ```text
-http://127.0.0.1:8000
+backend/screenshots-per9/
 ```
 
-Jalankan aplikasi:
+## 12. Dokumentasi Project
 
-```bash
-flutter run
-```
+Dokumentasi project dibagi menjadi beberapa bagian:
 
-Untuk konfigurasi lebih lengkap, baca [`mobile/README.md`](mobile/README.md).
-
-## 🌐 11. Mengakses Layanan
-
-Setelah seluruh container berjalan, layanan dapat diakses melalui alamat berikut:
-
-| Layanan | Alamat | Keterangan |
-|---|---|---|
-| FastAPI | [http://localhost:8000](http://localhost:8000) | Halaman beranda API |
-| Swagger UI | [http://localhost:8000/docs](http://localhost:8000/docs) | Dokumentasi dan pengujian API |
-| Health Check | [http://localhost:8000/health](http://localhost:8000/health) | Pemeriksaan API dan database |
-| Adminer | [http://localhost:8081](http://localhost:8081) | Pengelolaan database |
-
-### Konfigurasi Adminer
-
-Untuk mengakses database melalui Adminer, gunakan informasi koneksi yang sesuai dengan konfigurasi Docker Compose.
-
-| Kolom | Nilai |
+| Dokumentasi | Lokasi |
 |---|---|
-| Sistem | MySQL |
-| Server | `mysql` |
-| Username | Sesuai `.env` |
-| Password | Sesuai `.env` |
-| Database | Sesuai `.env` |
+| Dokumentasi utama TabungKu Cloud | `README.md` |
+| Dokumentasi backend | `backend/README.md` |
+| Screenshot pengujian backend | `backend/screenshots-per9/` |
+| Dokumentasi screenshot project | `docs/screenshots/` |
 
-Nama server menggunakan `mysql` karena Adminer dan MySQL berada dalam jaringan Docker Compose yang sama.
+## 13. Pengembangan Selanjutnya
 
-## 🧪 12. Pengujian Sistem
+Pengembangan TabungKu Cloud dilakukan secara bertahap mengikuti materi Praktikum Pemrograman Mobile.
 
-Pengujian dilakukan untuk memastikan seluruh komponen dapat berkomunikasi dengan baik.
+Rencana pengembangan berikutnya mencakup:
 
-### 12.1. Pengujian Container
+- Penyempurnaan filter dan pengurutan endpoint kegiatan.
+- Pengelolaan migrasi database lanjutan.
+- Pengembangan endpoint laporan harian dan laporan rentang.
+- Pengembangan lapisan layanan laporan pada Flutter.
+- Pengujian komunikasi API menggunakan unit test dan MockClient.
+- Integrasi layanan backend dengan antarmuka aplikasi mobile.
 
-Periksa status seluruh container:
+## 14. Kesimpulan
 
-```bash
-docker compose ps
-```
+TabungKu Cloud merupakan project pengembangan aplikasi mobile dan backend yang menerapkan pemisahan tanggung jawab antara aplikasi Flutter dan layanan REST API.
 
-Pastikan API, MySQL, dan Adminer berjalan.
+Pada Pertemuan 9, pengembangan backend telah mencakup implementasi FastAPI, SQLAlchemy, Pydantic, Alembic, MySQL, serta endpoint CRUD kegiatan.
 
-### 12.2. Pengujian Endpoint API
-
-Jalankan:
-
-```bash
-curl -i http://localhost:8000/health
-```
-
-Jika seluruh layanan berjalan normal, backend mengembalikan HTTP 200.
-
-### 12.3. Pengujian Database Terhubung
-
-Pastikan MySQL berjalan:
-
-```bash
-docker compose ps
-```
-
-Buka aplikasi mobile dan masuk ke halaman Status Server.
-
-Hasil yang diharapkan:
-
-- API berstatus terhubung.
-- Database berstatus terhubung.
-- Versi MySQL ditampilkan.
-
-### 12.4. Pengujian Database Terputus
-
-Hentikan service MySQL:
-
-```bash
-docker compose stop mysql
-```
-
-Kemudian lakukan pemeriksaan kembali melalui aplikasi mobile.
-
-Hasil yang diharapkan:
-
-- API tetap dapat diakses.
-- Status API tetap terhubung.
-- Status database berubah menjadi terputus.
-
-Backend mengembalikan HTTP 503 ketika pemeriksaan database gagal.
-
-### 12.5. Pengujian Database Aktif Kembali
-
-Jalankan kembali MySQL:
-
-```bash
-docker compose start mysql
-```
-
-Tunggu sampai MySQL kembali sehat.
-
-Periksa ulang aplikasi mobile.
-
-Hasil yang diharapkan:
-
-- API tetap terhubung.
-- Database kembali terhubung.
-- Versi MySQL kembali ditampilkan.
-
-### 12.6. Pengujian Flutter
-
-Masuk ke direktori mobile:
-
-```bash
-cd mobile
-```
-
-Jalankan analisis kode:
-
-```bash
-flutter analyze
-```
-
-Jalankan unit test:
-
-```bash
-flutter test
-```
-
-Hasil pengujian pada tahap pengembangan:
-
-```text
-No issues found!
-
-00:06 +8: All tests passed!
-```
-
-## 🐳 13. Perintah Docker Compose
-
-Untuk mempermudah pengelolaan proyek, berikut perintah Docker Compose yang digunakan.
-
-| Perintah | Fungsi |
-|---|---|
-| `docker compose up -d` | Menjalankan seluruh layanan |
-| `docker compose up -d --build` | Build ulang dan menjalankan layanan |
-| `docker compose stop` | Menghentikan seluruh layanan tanpa menghapus container |
-| `docker compose start` | Menjalankan kembali container yang berhenti |
-| `docker compose restart` | Memulai ulang seluruh layanan |
-| `docker compose ps` | Memeriksa status container |
-| `docker compose logs -f` | Memantau log seluruh layanan |
-| `docker compose down` | Menghentikan dan menghapus container serta network |
-
-### Alias Zsh
-
-Pengguna Zsh dapat menambahkan alias berikut ke `~/.zshrc`:
-
-```bash
-# Docker Compose Aliases
-
-alias dcu='docker compose up -d'
-alias dcub='docker compose up -d --build'
-alias dcd='docker compose down'
-alias dcs='docker compose stop'
-alias dcstart='docker compose start'
-alias dcr='docker compose restart'
-alias dcp='docker compose ps'
-alias dcl='docker compose logs -f'
-```
-
-Muat ulang konfigurasi:
-
-```bash
-source ~/.zshrc
-```
-
-Daftar alias:
-
-| Alias | Fungsi |
-|---|---|
-| `dcu` | Menjalankan seluruh layanan |
-| `dcub` | Build ulang dan menjalankan layanan |
-| `dcd` | Menghapus container dan network |
-| `dcs` | Menghentikan seluruh layanan |
-| `dcstart` | Menjalankan kembali container |
-| `dcr` | Restart seluruh layanan |
-| `dcp` | Melihat status container |
-| `dcl` | Melihat log seluruh layanan |
-
-Alias tersebut bersifat opsional. Perintah Docker Compose asli tetap dapat digunakan tanpa konfigurasi alias.
-
-**Perhatian:** Hindari penggunaan `docker compose down -v` karena dapat menghapus named volume database dan menyebabkan data MySQL hilang.
-
-## 📸 14. Dokumentasi Screenshot
-
-Dokumentasi visual proyek disimpan pada:
-
-```text
-docs/screenshots/
-```
-
-### 14.1. Infrastruktur Backend
-
-| Docker Containers | Swagger API | Adminer |
-|:---:|:---:|:---:|
-| ![Docker Containers](docs/screenshots/01-docker-containers.png) | ![Swagger API](docs/screenshots/02-swagger-api.png) | ![Adminer](docs/screenshots/03-adminer-database.png) |
-| `01-docker-containers.png` | `02-swagger-api.png` | `03-adminer-database.png` |
-
-### 14.2. Pengujian Aplikasi Mobile
-
-| Database Connected | Database Disconnected |
-|:---:|:---:|
-| ![Database Connected](docs/screenshots/04-mobile-database-connected.png) | ![Database Disconnected](docs/screenshots/05-mobile-database-disconnected.png) |
-| `04-mobile-database-connected.png` | `05-mobile-database-disconnected.png` |
-
-Dokumentasi tersebut memperlihatkan kondisi infrastruktur dan hasil pengujian integrasi aplikasi dengan backend serta database.
-
-## 🔧 15. Troubleshooting
-
-### 15.1. Container Tidak Berjalan
-
-Periksa status:
-
-```bash
-docker compose ps
-```
-
-Periksa log:
-
-```bash
-docker compose logs
-```
-
-Jika diperlukan, bangun ulang layanan:
-
-```bash
-docker compose up -d --build
-```
-
-### 15.2. API Tidak Dapat Diakses
-
-Periksa log backend:
-
-```bash
-docker compose logs api
-```
-
-Pastikan service API berjalan dan port 8000 tidak mengalami konflik.
-
-### 15.3. Database Tidak Terhubung
-
-Periksa status MySQL:
-
-```bash
-docker compose ps
-```
-
-Periksa log:
-
-```bash
-docker compose logs mysql
-```
-
-Pastikan konfigurasi database dan environment variable sudah sesuai.
-
-### 15.4. Adminer Tidak Dapat Terhubung ke MySQL
-
-Pastikan:
-
-- Container Adminer berjalan.
-- Container MySQL berjalan.
-- Server Adminer menggunakan nama service `mysql`.
-- Username dan password sesuai konfigurasi database.
-
-### 15.5. Aplikasi Mobile Tidak Dapat Mengakses API
-
-Untuk Android fisik melalui USB, jalankan:
-
-```bash
-adb reverse tcp:8000 tcp:8000
-```
-
-Periksa kembali URL API pada halaman Pengaturan.
-
-### 15.6. Dependensi Flutter Bermasalah
-
-Masuk ke direktori mobile:
-
-```bash
-cd mobile
-```
-
-Kemudian jalankan:
-
-```bash
-flutter clean
-flutter pub get
-```
-
-## 📚 16. Dokumentasi Komponen
-
-Setiap komponen proyek memiliki dokumentasi tersendiri agar penjelasan teknis lebih terstruktur.
-
-| Komponen | Lokasi | Dokumentasi |
-|---|---|---|
-| Mobile Application | `mobile/` | [Mobile README](mobile/README.md) |
-| Backend API | `backend/` | [Backend README](backend/README.md) |
-| Dokumentasi Utama | Root proyek | `README.md` |
-
-Untuk dokumentasi praktikum secara keseluruhan, silakan lihat README pada direktori induk `praktikum/`.
-
-## 👨‍💻 17. Informasi Pengembang
-
-Proyek TabungKu Cloud dikembangkan sebagai bagian dari kegiatan praktikum perkuliahan.
-
-| Informasi | Keterangan |
-|---|---|
-| Nama | Ilham Firmansyah |
-| NIM | 20240801102 |
-| Perguruan Tinggi | Universitas Esa Unggul |
-| Fakultas | Fakultas Ilmu Komputer |
-| Program Studi | Informatika |
-| Angkatan | 2024 |
-| Mata Kuliah | Pemrograman Mobile |
-| Proyek | TabungKu Cloud |
-| Pertemuan | Pertemuan 8 |
+Melalui project ini, mahasiswa mempelajari proses pembangunan REST API, pengelolaan database, validasi data, migrasi skema, dan pengujian endpoint menggunakan Swagger UI sebagai dasar pengembangan aplikasi mobile yang terhubung dengan backend.
 
 ---
 
-**TabungKu Cloud**
-
-*Praktikum Pemrograman Mobile — Pertemuan 8*
-
-Dikembangkan sebagai proyek pembelajaran integrasi aplikasi mobile, REST API, database, dan Docker Compose.
+**Project:** TabungKu Cloud  
+**Mata Kuliah:** Pemrograman Mobile  
+**Praktikum:** Pertemuan 9  
+**Fokus:** REST API CRUD dengan FastAPI, SQLAlchemy, dan Alembic
