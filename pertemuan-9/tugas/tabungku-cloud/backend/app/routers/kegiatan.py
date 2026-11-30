@@ -51,6 +51,9 @@ def daftar_kegiatan(
 
     if tipe:
         stmt = stmt.where(Kegiatan.tipe == tipe)
+    
+    if selesai is not None:
+        stmt = stmt.where(Kegiatan.selesai == selesai)
 
     if q:
         stmt = stmt.where(Kegiatan.judul.contains(q))
