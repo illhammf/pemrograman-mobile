@@ -37,6 +37,7 @@ def daftar_kegiatan(
     response: Response,
     tanggal: date | None = None,
     tipe: Tipe | None = None,
+    selesai: bool | None = None,
     q: str | None = Query(None, description="Cari di judul"),
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
